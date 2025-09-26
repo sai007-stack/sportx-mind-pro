@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,10 +12,31 @@ import { Upload, Play, Users, TrendingUp, Video, Award } from "lucide-react";
 const Dashboard = () => {
   const navigate = useNavigate();
   const [isPublic, setIsPublic] = useState(true);
+  const [user, setUser] = useState(null);
+  const [session, setSession] = useState(null);
   
-  // Mock user data - in real app this would come from state/API/authentication
+  // Fetch authentication state
+  useEffect(() => {
+    // Set up auth state listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setSession(session);
+        setUser(session?.user ?? null);
+      }
+    );
+
+    // Check for existing session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  // User data from authentication
   const userData = {
-    name: "", // This will come from logged-in user's profile
+    name: user?.user_metadata?.name || user?.user_metadata?.full_name || "",
     sport: "Cricket",
     aiScore: 78,
     privacy: isPublic ? "Public" : "Private"
