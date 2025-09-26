@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Layout from "@/components/Layout";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 const Signup = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -60,17 +61,49 @@ const Signup = () => {
 
     setIsLoading(true);
     
-    // Simulate signup process
-    setTimeout(() => {
-      toast({
-        title: "Account Created!",
-        description: "Welcome to AthleteX. Let's set up your profile.",
-      });
+    try {
+      const redirectUrl = `${window.location.origin}/`;
       
-      // Navigate to language selection for new users
-      navigate("/language-selection");
+      const { data, error } = await supabase.auth.signUp({
+        email: formData.email,
+        password: formData.password,
+        options: {
+          emailRedirectTo: redirectUrl,
+          data: {
+            name: formData.name,
+            role: formData.role
+          }
+        }
+      });
+
+      if (error) {
+        toast({
+          title: "Signup Failed",
+          description: error.message,
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
+      }
+
+      if (data.user) {
+        toast({
+          title: "Account Created!",
+          description: "Welcome to AthleteX. Let's set up your profile.",
+        });
+        
+        // Navigate to language selection for new users
+        navigate("/language-selection");
+      }
+    } catch (error) {
+      toast({
+        title: "Signup Error",
+        description: "An unexpected error occurred. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   return (

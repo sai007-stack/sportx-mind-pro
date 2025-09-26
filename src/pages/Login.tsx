@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Layout from "@/components/Layout";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -31,20 +32,43 @@ const Login = () => {
 
     setIsLoading(true);
     
-    // Simulate login process
-    setTimeout(() => {
-      toast({
-        title: "Welcome back!",
-        description: `Logged in successfully as ${role}.`,
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
       });
-      
-      if (role === "Player") {
-        navigate("/dashboard");
-      } else {
-        navigate("/coach-dashboard");
+
+      if (error) {
+        toast({
+          title: "Login Failed",
+          description: error.message,
+          variant: "destructive",
+        });
+        setIsLoading(false);
+        return;
       }
+
+      if (data.user) {
+        toast({
+          title: "Welcome back!",
+          description: `Logged in successfully as ${role}.`,
+        });
+        
+        if (role === "Player") {
+          navigate("/dashboard");
+        } else {
+          navigate("/coach-dashboard");
+        }
+      }
+    } catch (error) {
+      toast({
+        title: "Login Error",
+        description: "An unexpected error occurred. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   };
 
   return (
