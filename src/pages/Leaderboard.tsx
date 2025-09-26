@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
-import { Trophy, Medal, Award, Users, Lock, Unlock } from "lucide-react";
+import { Trophy, Medal, Award, Users, Lock, Unlock, ArrowLeft } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -22,6 +23,7 @@ import {
 } from "@/components/ui/table";
 
 const Leaderboard = () => {
+  const navigate = useNavigate();
   const [selectedSport, setSelectedSport] = useState("Basketball");
   const [isPublicProfile, setIsPublicProfile] = useState(true);
 
@@ -82,13 +84,25 @@ const Leaderboard = () => {
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-6xl mx-auto">
           {/* Header */}
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-4">
-              Leaderboard Rankings
-            </h1>
-            <p className="text-muted-foreground text-lg">
-              Compete with athletes in your sport and climb the rankings
-            </p>
+          <div className="mb-8">
+            <div className="flex items-center justify-between mb-6">
+              <Button
+                variant="outline"
+                onClick={() => navigate('/dashboard')}
+                className="flex items-center gap-2"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Back to Dashboard
+              </Button>
+            </div>
+            <div className="text-center">
+              <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-4">
+                Leaderboard Rankings
+              </h1>
+              <p className="text-muted-foreground text-lg">
+                Compete with athletes in your sport and climb the rankings
+              </p>
+            </div>
           </div>
 
           {/* Controls */}
