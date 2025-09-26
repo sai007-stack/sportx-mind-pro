@@ -49,6 +49,14 @@ const Header = () => {
             >
               Dashboard
             </Link>
+            <Link
+              to="/leaderboard"
+              className={`font-medium transition-colors hover:text-primary ${
+                isActive("/leaderboard") ? "text-primary" : "text-muted-foreground"
+              }`}
+            >
+              Leaderboard
+            </Link>
           </nav>
 
           {/* Desktop Auth Buttons */}
@@ -104,6 +112,15 @@ const Header = () => {
                 onClick={() => setIsMenuOpen(false)}
               >
                 Dashboard
+              </Link>
+              <Link
+                to="/leaderboard"
+                className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
+                  isActive("/leaderboard") ? "text-primary bg-accent" : "text-muted-foreground"
+                }`}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Leaderboard
               </Link>
               <div className="flex flex-col space-y-2 px-4 pt-4 border-t border-border/50">
                 <Link to="/login" onClick={() => setIsMenuOpen(false)}>
