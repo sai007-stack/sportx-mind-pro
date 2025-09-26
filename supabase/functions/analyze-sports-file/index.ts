@@ -24,33 +24,20 @@ serve(async (req) => {
       throw new Error('OpenAI API key not configured');
     }
 
-    // Determine file type and create appropriate analysis prompt
+    // Create optimized analysis prompt
     const fileExtension = fileName.split('.').pop()?.toLowerCase();
-    let analysisPrompt = `You are an expert sports coach specializing in ${sport}. Analyze the following data and provide personalized coaching insights.
+    let analysisPrompt = `Expert ${sport} coach analysis needed.
 
-File: ${fileName}
-Sport: ${sport}
-Content:
-${fileContent}
+Data: ${fileContent.substring(0, 1000)}${fileContent.length > 1000 ? '...' : ''}
 
-Please provide:
-1. A detailed analysis of the performance data
-2. Specific strengths identified in the data
-3. Key areas for improvement with actionable tips
-4. A numerical score out of 100 based on the performance metrics
-5. Progressive training recommendations
-6. Any patterns or trends you notice
+Provide:
+1. Performance analysis
+2. Key strengths
+3. 3 improvement areas
+4. Score /100
+5. Training tips
 
-Keep your response focused, actionable, and encouraging while being honest about areas needing work.`;
-
-    // Customize prompt based on file type
-    if (fileExtension === 'csv') {
-      analysisPrompt += `\n\nNote: This is CSV data. Please analyze the numerical metrics, trends over time, and performance patterns.`;
-    } else if (fileExtension === 'txt') {
-      analysisPrompt += `\n\nNote: This is text data. Look for training logs, notes, or written observations about performance.`;
-    } else if (fileExtension === 'xlsx' || fileExtension === 'xls') {
-      analysisPrompt += `\n\nNote: This is spreadsheet data. Focus on statistical analysis and performance tracking metrics.`;
-    }
+Format: Brief, actionable, encouraging.`;
 
     console.log('Analyzing sports file:', { fileName, sport, fileType: fileExtension });
 
