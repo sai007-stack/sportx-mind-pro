@@ -18,6 +18,7 @@ const Header = () => {
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
+        console.log('Auth state changed:', event, session?.user?.email);
         setSession(session);
         setUser(session?.user ?? null);
       }
@@ -25,6 +26,7 @@ const Header = () => {
 
     // Check for existing session
     supabase.auth.getSession().then(({ data: { session } }) => {
+      console.log('Current session:', session?.user?.email);
       setSession(session);
       setUser(session?.user ?? null);
     });
