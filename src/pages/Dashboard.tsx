@@ -133,7 +133,7 @@ const Dashboard = () => {
                   <Video className="w-5 h-5 text-primary" />
                   Your Videos
                 </CardTitle>
-                <Button onClick={() => navigate('/upload-video')} size="sm">
+                <Button onClick={() => navigate('/video-upload')} size="sm">
                   <Upload className="w-4 h-4 mr-2" />
                   Upload Video
                 </Button>
