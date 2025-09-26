@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { Button } from "@/components/ui/button";
@@ -8,9 +8,10 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Upload, Video, Play, Pause, Star, Volume2, VolumeX, FileText } from "lucide-react";
+import { Upload, Video, Play, Pause, Star, Volume2, VolumeX, FileText, Eye, AlertTriangle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { useFaceDetection, type DetectionStatus } from "@/hooks/useFaceDetection";
 
 const VideoUpload = () => {
   const navigate = useNavigate();
@@ -35,6 +36,13 @@ const VideoUpload = () => {
   } | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [rating, setRating] = useState(0);
+  const [detectionStatus, setDetectionStatus] = useState<DetectionStatus>({
+    faceDetected: false,
+    sportsActivity: false,
+    isAnalyzing: false
+  });
+  
+  const { isModelLoaded, startDetection, stopDetection } = useFaceDetection();
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -74,6 +82,13 @@ const VideoUpload = () => {
       
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
+        
+        // Start face detection when video is playing
+        videoRef.current.onloadedmetadata = () => {
+          if (videoRef.current && isModelLoaded) {
+            startDetection(videoRef.current, setDetectionStatus, 2000); // Check every 2 seconds
+          }
+        };
       }
 
       const mediaRecorder = new MediaRecorder(mediaStream);
@@ -89,6 +104,7 @@ const VideoUpload = () => {
         setRecordedBlob(blob);
         mediaStream.getTracks().forEach(track => track.stop());
         setStream(null);
+        stopDetection(); // Stop face detection when recording stops
       };
       
       mediaRecorder.start();
@@ -96,7 +112,7 @@ const VideoUpload = () => {
       
       toast({
         title: "Recording started",
-        description: "Recording your video...",
+        description: "Recording your video with AI detection...",
       });
     } catch (error) {
       toast({
@@ -110,19 +126,53 @@ const VideoUpload = () => {
   const stopRecording = () => {
     if (mediaRecorderRef.current && isRecording) {
       mediaRecorderRef.current.stop();
+      stopDetection(); // Stop face detection
       setIsRecording(false);
+      
+      const message = detectionStatus.faceDetected && !detectionStatus.sportsActivity 
+        ? "Recording stopped. Warning: Only face detected - no sports activity found."
+        : "Your video has been recorded successfully.";
+        
       toast({
         title: "Recording stopped",
-        description: "Your video has been recorded successfully.",
+        description: message,
+        variant: detectionStatus.faceDetected && !detectionStatus.sportsActivity ? "destructive" : "default"
       });
     }
   };
 
   const analyzeFile = async () => {
-    if (!uploadedFile || !selectedSport) {
+    if (!uploadedFile && !recordedBlob) {
       toast({
-        title: "Missing information",
-        description: "Please select a sport and upload a file.",
+        title: "Missing file",
+        description: "Please upload a file or record a video first.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!selectedSport) {
+      toast({
+        title: "Missing sport selection",
+        description: "Please select a sport for analysis.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Check for recorded video with face-only detection
+    if (recordedBlob && detectionStatus.faceDetected && !detectionStatus.sportsActivity) {
+      setFeedback({
+        analysis: "Can't Detect any sport",
+        score: 0,
+        improvements: ["Please ensure you're performing sports activities", "Avoid close-up face shots", "Position camera to show full body movement"],
+        sport: selectedSport,
+        fileName: "Recorded Video"
+      });
+      
+      toast({
+        title: "No sports activity detected",
+        description: "Only face detected. Please record sports activities.",
         variant: "destructive",
       });
       return;
@@ -143,15 +193,27 @@ const VideoUpload = () => {
         });
       }, 300);
 
-      // Read file content
       let fileContent = "";
+      let fileName = "";
       
-      if (uploadedFile.type.startsWith('video/')) {
-        // For videos, we'll use a placeholder for now
-        fileContent = "Video analysis not yet implemented. Please upload data files (CSV, TXT, XLSX) for detailed analysis.";
-      } else {
-        // Read text-based files
-        fileContent = await uploadedFile.text();
+      if (recordedBlob) {
+        // For recorded videos, indicate it's a live recording
+        fileContent = "Live recorded video for sports analysis";
+        fileName = "Live Recording";
+        
+        // Include detection status in the analysis
+        if (detectionStatus.faceDetected && !detectionStatus.sportsActivity) {
+          fileContent = "FACE_ONLY_DETECTED";
+        }
+      } else if (uploadedFile) {
+        fileName = uploadedFile.name;
+        
+        if (uploadedFile.type.startsWith('video/')) {
+          fileContent = "Uploaded video file for analysis";
+        } else {
+          // Read text-based files
+          fileContent = await uploadedFile.text();
+        }
       }
 
       clearInterval(progressInterval);
@@ -161,8 +223,9 @@ const VideoUpload = () => {
       const { data, error } = await supabase.functions.invoke('analyze-sports-file', {
         body: {
           fileContent,
-          fileName: uploadedFile.name,
-          sport: selectedSport
+          fileName,
+          sport: selectedSport,
+          detectionStatus: recordedBlob ? detectionStatus : null
         }
       });
 
@@ -377,7 +440,7 @@ const VideoUpload = () => {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    <div className="bg-muted rounded-lg overflow-hidden">
+                    <div className="bg-muted rounded-lg overflow-hidden relative">
                       <video
                         ref={videoRef}
                         autoPlay
@@ -390,15 +453,61 @@ const VideoUpload = () => {
                           <div className="text-center">
                             <Video className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
                             <p className="text-muted-foreground">Camera preview will appear here</p>
+                            {!isModelLoaded && (
+                              <p className="text-sm text-muted-foreground mt-2">
+                                Loading AI detection model...
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Real-time detection status overlay */}
+                      {isRecording && detectionStatus.isAnalyzing && (
+                        <div className="absolute top-4 right-4 bg-black/70 text-white px-3 py-2 rounded-lg">
+                          <div className="flex items-center gap-2 text-sm">
+                            <Eye className="h-4 w-4" />
+                            <div>
+                              <div>Face: {detectionStatus.faceDetected ? '✓' : '✗'}</div>
+                              <div>Sports: {detectionStatus.sportsActivity ? '✓' : '✗'}</div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Warning overlay for face-only detection */}
+                      {isRecording && detectionStatus.faceDetected && !detectionStatus.sportsActivity && (
+                        <div className="absolute inset-0 bg-red-500/20 border-2 border-red-500 flex items-center justify-center">
+                          <div className="bg-red-500 text-white px-4 py-2 rounded-lg flex items-center gap-2">
+                            <AlertTriangle className="h-5 w-5" />
+                            <span className="font-medium">Only face detected - Show sports activity!</span>
                           </div>
                         </div>
                       )}
                     </div>
+                    
+                    {/* Detection guidance */}
+                    {isRecording && (
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                        <h4 className="font-medium text-blue-900 mb-2">Recording Tips:</h4>
+                        <ul className="text-sm text-blue-800 space-y-1">
+                          <li>• Position camera to show your full body</li>
+                          <li>• Perform actual sports movements</li>
+                          <li>• Avoid close-up face shots only</li>
+                          <li>• Ensure good lighting and clear view</li>
+                        </ul>
+                      </div>
+                    )}
+                    
                     <div className="flex gap-4 justify-center">
                       {!isRecording ? (
-                        <Button onClick={startRecording} className="flex items-center gap-2">
+                        <Button 
+                          onClick={startRecording} 
+                          className="flex items-center gap-2"
+                          disabled={!isModelLoaded}
+                        >
                           <Video className="h-4 w-4" />
-                          Start Recording
+                          {isModelLoaded ? "Start Recording" : "Loading AI Model..."}
                         </Button>
                       ) : (
                         <Button onClick={stopRecording} variant="destructive" className="flex items-center gap-2">

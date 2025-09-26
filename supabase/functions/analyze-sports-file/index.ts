@@ -13,10 +13,34 @@ serve(async (req) => {
   }
 
   try {
-    const { fileContent, fileName, sport } = await req.json();
+    const { fileContent, fileName, sport, detectionStatus } = await req.json();
 
     if (!fileContent || !fileName || !sport) {
       throw new Error('Missing required parameters: fileContent, fileName, or sport');
+    }
+
+    // Check for face-only detection
+    if (fileContent === "FACE_ONLY_DETECTED" || 
+        (detectionStatus && detectionStatus.faceDetected && !detectionStatus.sportsActivity)) {
+      
+      const result = {
+        analysis: "Can't Detect any sport\n\nOnly face detected in the recording. Please ensure you're performing sports activities and position the camera to show your full body movement during training.",
+        score: 0,
+        improvements: [
+          "Position camera to capture full body movement",
+          "Perform actual sports activities during recording", 
+          "Avoid close-up face shots - step back from camera"
+        ],
+        sport: sport,
+        fileName: fileName,
+        recommendations: "For accurate sports analysis, ensure the recording shows actual sports movements and activities."
+      };
+
+      console.log('Face-only detection result:', { fileName, sport });
+      
+      return new Response(JSON.stringify(result), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     // Determine file type and create basic analysis
