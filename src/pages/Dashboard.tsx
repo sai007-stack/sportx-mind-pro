@@ -62,12 +62,36 @@ const Dashboard = () => {
     { id: 2, name: "Bowling Technique Analysis", date: "2025-01-12", thumbnail: "/placeholder.svg" },
   ];
 
-  // Mock training videos
+  // Training videos - Replace with your actual video URLs and thumbnails
   const trainingVideos = [
-    { id: 1, title: "Perfect Cricket Stance", duration: "5:30", thumbnail: "/placeholder.svg" },
-    { id: 2, title: "Advanced Batting Techniques", duration: "8:15", thumbnail: "/placeholder.svg" },
-    { id: 3, title: "Fielding Fundamentals", duration: "6:45", thumbnail: "/placeholder.svg" },
-    { id: 4, title: "Bowling Accuracy Drills", duration: "7:20", thumbnail: "/placeholder.svg" },
+    { 
+      id: 1, 
+      title: "Perfect Cricket Stance", 
+      duration: "5:30", 
+      thumbnail: "/placeholder.svg", // Replace with actual thumbnail URL
+      videoUrl: "https://your-video-url.com/video1.mp4" // Add actual video URL
+    },
+    { 
+      id: 2, 
+      title: "Advanced Batting Techniques", 
+      duration: "8:15", 
+      thumbnail: "/placeholder.svg", // Replace with actual thumbnail URL
+      videoUrl: "https://your-video-url.com/video2.mp4" // Add actual video URL
+    },
+    { 
+      id: 3, 
+      title: "Fielding Fundamentals", 
+      duration: "6:45", 
+      thumbnail: "/placeholder.svg", // Replace with actual thumbnail URL
+      videoUrl: "https://your-video-url.com/video3.mp4" // Add actual video URL
+    },
+    { 
+      id: 4, 
+      title: "Bowling Accuracy Drills", 
+      duration: "7:20", 
+      thumbnail: "/placeholder.svg", // Replace with actual thumbnail URL
+      videoUrl: "https://your-video-url.com/video4.mp4" // Add actual video URL
+    },
   ];
 
   return (
