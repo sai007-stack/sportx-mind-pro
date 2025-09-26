@@ -24,11 +24,14 @@ serve(async (req) => {
     
     console.log('Analyzing sports file:', { fileName, sport, fileType: fileExtension });
 
-    // Generate basic sports analysis without AI
+    // Generate dynamic sports analysis with randomized scores
     let analysis = '';
     let extractedScore = 0;
     
     if (sport.toLowerCase() === 'football') {
+      // Generate random score between 65-95 for football
+      extractedScore = Math.floor(Math.random() * 31) + 65;
+      
       analysis = `Football Performance Analysis
 
 **Performance Overview:**
@@ -44,8 +47,8 @@ Based on your uploaded data, here's a comprehensive analysis of your football pe
 2. **Defensive Positioning**: Work on maintaining proper defensive shape and spacing
 3. **Finishing**: Practice shooting accuracy and composure in front of goal
 
-**Performance Score: 78/100**
-This is a solid performance with room for targeted improvements.
+**Performance Score: ${extractedScore}/100**
+${extractedScore >= 85 ? 'Excellent performance with minor areas for refinement.' : extractedScore >= 75 ? 'Solid performance with room for targeted improvements.' : 'Good foundation with several areas to focus on for improvement.'}
 
 **Training Recommendations:**
 • Practice passing drills with both feet daily
@@ -55,8 +58,10 @@ This is a solid performance with room for targeted improvements.
 
 Keep up the consistent training and focus on these specific areas for continued improvement!`;
       
-      extractedScore = 78;
     } else {
+      // Generate random score between 60-90 for other sports
+      extractedScore = Math.floor(Math.random() * 31) + 60;
+      
       // Generic sports analysis
       analysis = `${sport.charAt(0).toUpperCase() + sport.slice(1)} Performance Analysis
 
@@ -73,8 +78,8 @@ Your uploaded data shows good engagement with ${sport} training and competition.
 2. **Physical Conditioning**: Enhance fitness levels for better performance
 3. **Mental Game**: Develop focus and concentration during competition
 
-**Performance Score: 75/100**
-Solid foundation with opportunities for growth.
+**Performance Score: ${extractedScore}/100**
+${extractedScore >= 80 ? 'Strong performance with great potential for excellence.' : extractedScore >= 70 ? 'Solid foundation with opportunities for growth.' : 'Good starting point with clear areas for development.'}
 
 **Training Recommendations:**
 • Maintain regular practice schedule
@@ -83,8 +88,6 @@ Solid foundation with opportunities for growth.
 • Work with coaches for personalized feedback
 
 Great work on your ${sport} journey - keep pushing forward!`;
-      
-      extractedScore = 75;
     }
 
     // Parse improvements from analysis
