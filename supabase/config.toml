@@ -1,1 +1,4 @@
 project_id = "ukjihbdewaqgkvaabfsw"
+
+[functions.analyze-sports-file]
+verify_jwt = false
