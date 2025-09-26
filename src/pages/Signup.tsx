@@ -87,13 +87,21 @@ const Signup = () => {
       }
 
       if (data.user) {
-        toast({
-          title: "Account Created!",
-          description: "Welcome to AthleteX. Let's set up your profile.",
-        });
-        
-        // Navigate to language selection for new users
-        navigate("/language-selection");
+        if (data.user.email_confirmed_at) {
+          // User is confirmed, proceed to app
+          toast({
+            title: "Account Created!",
+            description: "Welcome to AthleteX. Let's set up your profile.",
+          });
+          navigate("/language-selection");
+        } else {
+          // User needs to confirm email
+          toast({
+            title: "Check Your Email!",
+            description: "We've sent you a confirmation link. Please check your email and click the link to activate your account.",
+          });
+          navigate("/login");
+        }
       }
     } catch (error) {
       toast({
