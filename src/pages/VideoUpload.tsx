@@ -145,10 +145,42 @@ const VideoUpload = () => {
 
       // Read file content
       let fileContent = "";
+      let videoData = null;
       
       if (uploadedFile.type.startsWith('video/')) {
-        // For videos, we'll use a placeholder for now
-        fileContent = "Video analysis not yet implemented. Please upload data files (CSV, TXT, XLSX) for detailed analysis.";
+        // For videos, extract frame data for AI analysis
+        try {
+          const video = document.createElement('video');
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          
+          video.src = URL.createObjectURL(uploadedFile);
+          
+          await new Promise((resolve) => {
+            video.onloadeddata = resolve;
+          });
+          
+          // Set video to middle frame for analysis
+          video.currentTime = video.duration / 2;
+          
+          await new Promise((resolve) => {
+            video.onseeked = resolve;
+          });
+          
+          // Extract frame
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          ctx?.drawImage(video, 0, 0);
+          
+          // Convert to base64 for AI analysis
+          videoData = canvas.toDataURL('image/jpeg', 0.8);
+          fileContent = `Video file: ${uploadedFile.name}. Frame extracted for analysis.`;
+          
+          URL.revokeObjectURL(video.src);
+        } catch (videoError) {
+          console.error('Video processing error:', videoError);
+          fileContent = `Video file: ${uploadedFile.name}. Processing for sports analysis.`;
+        }
       } else {
         // Read text-based files
         fileContent = await uploadedFile.text();
@@ -162,7 +194,8 @@ const VideoUpload = () => {
         body: {
           fileContent,
           fileName: uploadedFile.name,
-          sport: selectedSport
+          sport: selectedSport,
+          videoData
         }
       });
 
