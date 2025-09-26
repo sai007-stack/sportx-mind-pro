@@ -12,12 +12,17 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const [isPublic, setIsPublic] = useState(true);
   
-  // Mock user data - in real app this would come from state/API
+  // Mock user data - in real app this would come from state/API/authentication
   const userData = {
-    name: "Alex Johnson",
+    name: "", // This will come from logged-in user's profile
     sport: "Cricket",
     aiScore: 78,
     privacy: isPublic ? "Public" : "Private"
+  };
+
+  // Function to get personalized name with fallback
+  const getPlayerName = () => {
+    return userData.name && userData.name.trim() ? userData.name : "Player";
   };
 
   // Mock progress data for charts
@@ -52,7 +57,7 @@ const Dashboard = () => {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
                 <h1 className="text-3xl font-bold text-foreground mb-2">
-                  Welcome back, {userData.name}! 🏏
+                  Welcome, {getPlayerName()} 👋
                 </h1>
                 <p className="text-muted-foreground">
                   Continue your {userData.sport} training journey with AI-powered insights.
