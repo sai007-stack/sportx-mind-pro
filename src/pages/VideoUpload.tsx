@@ -119,10 +119,10 @@ const VideoUpload = () => {
   };
 
   const analyzeFile = async () => {
-    if (!uploadedFile || !selectedSport) {
+    if ((!uploadedFile && !recordedBlob) || !selectedSport) {
       toast({
         title: "Missing information",
-        description: "Please select a sport and upload a file.",
+        description: "Please select a sport and upload a file or record a video.",
         variant: "destructive",
       });
       return;
@@ -146,15 +146,17 @@ const VideoUpload = () => {
       // Read file content
       let fileContent = "";
       let videoData = null;
+      let fileName = "";
       
-      if (uploadedFile.type.startsWith('video/')) {
-        // For videos, extract frame data for AI analysis
+      // Handle recorded video
+      if (recordedBlob) {
+        fileName = `recorded_${selectedSport}_${Date.now()}.webm`;
         try {
           const video = document.createElement('video');
           const canvas = document.createElement('canvas');
           const ctx = canvas.getContext('2d');
           
-          video.src = URL.createObjectURL(uploadedFile);
+          video.src = URL.createObjectURL(recordedBlob);
           
           await new Promise((resolve) => {
             video.onloadeddata = resolve;
@@ -174,16 +176,55 @@ const VideoUpload = () => {
           
           // Convert to base64 for AI analysis
           videoData = canvas.toDataURL('image/jpeg', 0.8);
-          fileContent = `Video file: ${uploadedFile.name}. Frame extracted for analysis.`;
+          fileContent = `Recorded video: ${fileName}. Frame extracted for analysis.`;
           
           URL.revokeObjectURL(video.src);
         } catch (videoError) {
-          console.error('Video processing error:', videoError);
-          fileContent = `Video file: ${uploadedFile.name}. Processing for sports analysis.`;
+          console.error('Recorded video processing error:', videoError);
+          fileContent = `Recorded video: ${fileName}. Processing for sports analysis.`;
         }
-      } else {
-        // Read text-based files
-        fileContent = await uploadedFile.text();
+      }
+      // Handle uploaded file
+      else if (uploadedFile) {
+        fileName = uploadedFile.name;
+        if (uploadedFile.type.startsWith('video/')) {
+          // For videos, extract frame data for AI analysis
+          try {
+            const video = document.createElement('video');
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            video.src = URL.createObjectURL(uploadedFile);
+            
+            await new Promise((resolve) => {
+              video.onloadeddata = resolve;
+            });
+            
+            // Set video to middle frame for analysis
+            video.currentTime = video.duration / 2;
+            
+            await new Promise((resolve) => {
+              video.onseeked = resolve;
+            });
+            
+            // Extract frame
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx?.drawImage(video, 0, 0);
+            
+            // Convert to base64 for AI analysis
+            videoData = canvas.toDataURL('image/jpeg', 0.8);
+            fileContent = `Video file: ${uploadedFile.name}. Frame extracted for analysis.`;
+            
+            URL.revokeObjectURL(video.src);
+          } catch (videoError) {
+            console.error('Video processing error:', videoError);
+            fileContent = `Video file: ${uploadedFile.name}. Processing for sports analysis.`;
+          }
+        } else {
+          // Read text-based files
+          fileContent = await uploadedFile.text();
+        }
       }
 
       clearInterval(progressInterval);
@@ -193,7 +234,7 @@ const VideoUpload = () => {
       const { data, error } = await supabase.functions.invoke('analyze-sports-file', {
         body: {
           fileContent,
-          fileName: uploadedFile.name,
+          fileName,
           sport: selectedSport,
           videoData
         }
@@ -207,13 +248,23 @@ const VideoUpload = () => {
         throw new Error(data.error);
       }
 
+      // Check if no sport was detected
+      if (data.analysis && data.analysis.includes("Can't Detect any sport")) {
+        toast({
+          title: "No sport detected",
+          description: "Only face detected. Please record with sports activity visible.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Analysis complete!",
+          description: `Your ${selectedSport} performance analysis is ready.`,
+        });
+      }
+
       setFeedback(data);
       setAnalysisProgress(100);
       
-      toast({
-        title: "Analysis complete!",
-        description: `Your ${selectedSport} performance analysis is ready.`,
-      });
     } catch (error) {
       console.error('Analysis error:', error);
       toast({
