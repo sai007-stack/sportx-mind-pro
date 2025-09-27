@@ -29,26 +29,84 @@ serve(async (req) => {
     
     console.log('Analyzing sports file:', { fileName, sport, fileType: fileExtension, hasVideoData: !!videoData });
 
-    // Check for face-only detection
-    if (fileContent && fileContent.includes("Can't Detect any sport")) {
-      return new Response(JSON.stringify({
-        analysis: "**Can't Detect any sport**\n\nOnly face detected in the recording. Please ensure you're showing sports activity, equipment, or full body movement during recording for proper analysis.",
-        score: 0,
-        improvements: [
-          "Show full body movement during sports activity",
-          "Include sports equipment or playing field in the recording",
-          "Record actual sports performance rather than just face"
-        ],
-        sport: sport,
-        fileName: fileName,
-        recommendations: "Re-record with visible sports activity for accurate analysis."
-      }), {
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
     let analysis = '';
     let extractedScore = 0;
+
+    // For video data, first check if only face is detected
+    if (videoData) {
+      try {
+        const faceDetectionResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${openAIApiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            messages: [
+              {
+                role: 'system',
+                content: 'You are an expert at analyzing images. Determine if the image shows only a face/head or if it contains sports activity, equipment, or full body movement.'
+              },
+              {
+                role: 'user',
+                content: [
+                  {
+                    type: 'text',
+                    text: `Analyze this image and respond with ONLY ONE of these options:
+                    - "FACE_ONLY" if you see only a face/head with no sports activity, equipment, or full body movement
+                    - "SPORTS_ACTIVITY" if you see any sports activity, equipment, or full body movement
+                    
+                    Look carefully for any signs of sports activity like:
+                    - Sports equipment (balls, rackets, swimming pools, etc.)
+                    - Full body movement or athletic poses
+                    - Sports environments (fields, courts, pools, etc.)
+                    - Athletic clothing or gear
+                    
+                    If you only see a close-up face or head with no sports context, respond "FACE_ONLY".`
+                  },
+                  {
+                    type: 'image_url',
+                    image_url: {
+                      url: videoData
+                    }
+                  }
+                ]
+              }
+            ],
+            max_tokens: 10,
+            temperature: 0.1,
+          }),
+        });
+
+        if (faceDetectionResponse.ok) {
+          const faceDetectionData = await faceDetectionResponse.json();
+          const detectionResult = faceDetectionData.choices[0]?.message?.content?.trim();
+          
+          console.log('Face detection result:', detectionResult);
+          
+          if (detectionResult === 'FACE_ONLY') {
+            return new Response(JSON.stringify({
+              analysis: "**Can't Detect any sport**\n\nOnly face detected in the recording. Please ensure you're showing sports activity, equipment, or full body movement during recording for proper analysis.",
+              score: 0,
+              improvements: [
+                "Show full body movement during sports activity",
+                "Include sports equipment or playing field in the recording",
+                "Record actual sports performance rather than just face"
+              ],
+              sport: sport,
+              fileName: fileName,
+              recommendations: "Re-record with visible sports activity for accurate analysis."
+            }), {
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            });
+          }
+        }
+      } catch (faceDetectionError) {
+        console.error('Face detection failed, proceeding with analysis:', faceDetectionError);
+        // Continue with regular analysis if face detection fails
+      }
+    }
 
     // Prepare content for AI analysis
     let contentToAnalyze = '';
@@ -63,8 +121,45 @@ serve(async (req) => {
       contentToAnalyze = `Analyzing ${sport} performance data from ${fileName}`;
     }
 
-    // Create AI prompt for sports analysis
-    const prompt = `You are an expert sports coach and analyst. Analyze the following ${sport} data/content and provide detailed feedback:
+    // Create AI prompt for sports analysis with vision capability
+    let messages = [];
+    if (videoData) {
+      messages = [
+        {
+          role: 'system',
+          content: `You are a professional sports coach specializing in ${sport}. Analyze the provided image/video frame for sports performance. Always include a numerical score out of 100.`
+        },
+        {
+          role: 'user',
+          content: [
+            {
+              type: 'text',
+              text: `Analyze this ${sport} performance image and provide:
+1. A performance score out of 100
+2. Key strengths identified
+3. Specific areas for improvement with actionable advice
+4. Training recommendations
+
+Format your response as a detailed sports performance analysis specific to ${sport}.`
+            },
+            {
+              type: 'image_url',
+              image_url: {
+                url: videoData
+              }
+            }
+          ]
+        }
+      ];
+    } else {
+      messages = [
+        {
+          role: 'system',
+          content: `You are a professional sports coach specializing in ${sport}. Provide detailed, actionable feedback based on the provided data. Always include a numerical score out of 100.`
+        },
+        {
+          role: 'user',
+          content: `You are an expert sports coach and analyst. Analyze the following ${sport} data/content and provide detailed feedback:
 
 Content: ${contentToAnalyze.substring(0, 4000)} ${contentToAnalyze.length > 4000 ? '...(truncated)' : ''}
 
@@ -74,7 +169,10 @@ Please provide:
 3. Specific areas for improvement with actionable advice
 4. Training recommendations
 
-Format your response as a detailed sports performance analysis. Be specific to ${sport} and provide actionable coaching advice based on the content provided.`;
+Format your response as a detailed sports performance analysis. Be specific to ${sport} and provide actionable coaching advice based on the content provided.`
+        }
+      ];
+    }
 
     try {
       const response = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -85,16 +183,7 @@ Format your response as a detailed sports performance analysis. Be specific to $
         },
         body: JSON.stringify({
           model: 'gpt-4o-mini',
-          messages: [
-            {
-              role: 'system',
-              content: `You are a professional sports coach specializing in ${sport}. Provide detailed, actionable feedback based on the provided data. Always include a numerical score out of 100.`
-            },
-            {
-              role: 'user',
-              content: prompt
-            }
-          ],
+          messages: messages,
           max_tokens: 1000,
           temperature: 0.7,
         }),
