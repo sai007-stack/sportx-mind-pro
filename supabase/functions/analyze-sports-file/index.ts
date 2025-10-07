@@ -121,26 +121,26 @@ serve(async (req) => {
       contentToAnalyze = `Analyzing ${sport} performance data from ${fileName}`;
     }
 
-    // Create AI prompt for sports analysis with vision capability
+    // Create AI prompt for sports analysis with structured output
     let messages = [];
     if (videoData) {
       messages = [
         {
           role: 'system',
-          content: `You are a professional sports coach specializing in ${sport}. Analyze the provided image/video frame for sports performance. Always include a numerical score out of 100.`
+          content: `You are a professional sports coach specializing in ${sport}. Analyze the provided image/video frame for sports performance. Provide detailed, honest feedback with varied scores based on actual performance quality.`
         },
         {
           role: 'user',
           content: [
             {
               type: 'text',
-              text: `Analyze this ${sport} performance image and provide:
-1. A performance score out of 100
-2. Key strengths identified
+              text: `Analyze this ${sport} performance image critically and provide:
+1. An honest performance score out of 100 (vary your scores - don't always give the same number. Consider technique, form, execution quality)
+2. Key strengths identified in the performance
 3. Specific areas for improvement with actionable advice
 4. Training recommendations
 
-Format your response as a detailed sports performance analysis specific to ${sport}.`
+Be critical and vary your scores based on what you actually see. A beginner should get 40-60, intermediate 60-75, advanced 75-85, elite 85-95. Start your response with "Score: X/100" where X is your assessment.`
             },
             {
               type: 'image_url',
@@ -155,7 +155,7 @@ Format your response as a detailed sports performance analysis specific to ${spo
       messages = [
         {
           role: 'system',
-          content: `You are a professional sports coach specializing in ${sport}. Provide detailed, actionable feedback based on the provided data. Always include a numerical score out of 100.`
+          content: `You are a professional sports coach specializing in ${sport}. Provide detailed, actionable feedback based on the provided data. Vary your scores based on performance quality.`
         },
         {
           role: 'user',
@@ -164,12 +164,12 @@ Format your response as a detailed sports performance analysis specific to ${spo
 Content: ${contentToAnalyze.substring(0, 4000)} ${contentToAnalyze.length > 4000 ? '...(truncated)' : ''}
 
 Please provide:
-1. A performance score out of 100
+1. An honest performance score out of 100 (consider the data quality and performance indicators)
 2. Key strengths identified
 3. Specific areas for improvement with actionable advice
 4. Training recommendations
 
-Format your response as a detailed sports performance analysis. Be specific to ${sport} and provide actionable coaching advice based on the content provided.`
+Start your response with "Score: X/100". Be specific to ${sport} and provide actionable coaching advice based on the content provided.`
         }
       ];
     }
@@ -196,17 +196,17 @@ Format your response as a detailed sports performance analysis. Be specific to $
       const aiData = await response.json();
       analysis = aiData.choices[0]?.message?.content || 'Analysis could not be completed.';
       
-      // Extract score from AI response
-      const scoreMatch = analysis.match(/(\d+)\/100|(\d+)\s*out\s*of\s*100|score[:\s]*(\d+)/i);
+      console.log('AI Response received:', analysis.substring(0, 200));
+      
+      // Extract score from AI response with improved regex
+      const scoreMatch = analysis.match(/score[:\s]*(\d+)(?:\/100)?|(\d+)\/100|(\d+)\s*out\s*of\s*100/i);
       if (scoreMatch) {
-        extractedScore = parseInt(scoreMatch[1] || scoreMatch[2] || scoreMatch[3]) || 75;
+        extractedScore = parseInt(scoreMatch[1] || scoreMatch[2] || scoreMatch[3]) || 70;
+        console.log('Score extracted from AI:', extractedScore);
       } else {
-        // Fallback scoring based on content analysis
-        if (contentToAnalyze.length > 500) {
-          extractedScore = Math.floor(Math.random() * 20) + 70; // 70-90 for detailed data
-        } else {
-          extractedScore = Math.floor(Math.random() * 25) + 60; // 60-85 for basic data
-        }
+        // If no score found, default to 70 and log warning
+        extractedScore = 70;
+        console.warn('No score found in AI response, using default:', extractedScore);
       }
 
       console.log('AI Analysis completed:', { score: extractedScore, sport, fileName });
