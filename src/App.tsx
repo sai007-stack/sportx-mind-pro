@@ -13,6 +13,7 @@ import Dashboard from "./pages/Dashboard";
 import CoachDashboard from "./pages/CoachDashboard";
 import VideoUpload from "./pages/VideoUpload";
 import Leaderboard from "./pages/Leaderboard";
+import Progress from "./pages/Progress";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +35,7 @@ const App = () => (
           <Route path="/coach-dashboard" element={<CoachDashboard />} />
           <Route path="/video-upload" element={<VideoUpload />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
+          <Route path="/progress" element={<Progress />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

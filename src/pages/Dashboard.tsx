@@ -7,13 +7,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { Upload, Play, Users, TrendingUp, Video, Award } from "lucide-react";
+import { Upload, Play, Users, TrendingUp, Video, Award, Trophy, Flame, Medal } from "lucide-react";
+import { StreakCounter } from "@/components/StreakCounter";
+import { toast } from "@/hooks/use-toast";
 
 const Dashboard = () => {
   const navigate = useNavigate();
   const [isPublic, setIsPublic] = useState(true);
   const [user, setUser] = useState(null);
   const [session, setSession] = useState(null);
+  const [profile, setProfile] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
   
   // Fetch authentication state
   useEffect(() => {
@@ -33,6 +37,50 @@ const Dashboard = () => {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  // Load user profile with gamification data
+  useEffect(() => {
+    if (user) {
+      loadUserProfile();
+    }
+  }, [user]);
+
+  const loadUserProfile = async () => {
+    try {
+      const { data: profileData, error } = await supabase
+        .from('user_profiles')
+        .select('*')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (error && error.code !== 'PGRST116') {
+        throw error;
+      }
+
+      // Create profile if doesn't exist
+      if (!profileData) {
+        const { data: newProfile, error: insertError } = await supabase
+          .from('user_profiles')
+          .insert([{ user_id: user.id }])
+          .select()
+          .single();
+
+        if (insertError) throw insertError;
+        setProfile(newProfile);
+      } else {
+        setProfile(profileData);
+      }
+    } catch (error: any) {
+      console.error('Error loading profile:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to load your profile',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // User data from authentication
   const userData = {
@@ -101,6 +149,68 @@ const Dashboard = () => {
                 )}
               </div>
             </div>
+          </div>
+
+          {/* Gamification Stats */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium flex items-center gap-2">
+                  <Trophy className="h-4 w-4 text-primary" />
+                  Total Points
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold text-primary">{profile?.total_points || 0}</p>
+                <Button 
+                  variant="link" 
+                  className="p-0 h-auto text-xs" 
+                  onClick={() => navigate('/progress')}
+                >
+                  View Progress →
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium flex items-center gap-2">
+                  <Flame className="h-4 w-4 text-orange-500" />
+                  Current Streak
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold text-orange-600">{profile?.current_streak || 0} days</p>
+                <p className="text-xs text-muted-foreground">Best: {profile?.best_streak || 0} days</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium flex items-center gap-2">
+                  <Medal className="h-4 w-4 text-yellow-500" />
+                  Medals
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-center gap-2">
+                  <span className="text-lg">🥇 {profile?.gold_medals || 0}</span>
+                  <span className="text-lg">🥈 {profile?.silver_medals || 0}</span>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium flex items-center gap-2">
+                  <Award className="h-4 w-4 text-purple-500" />
+                  Certificates
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold text-purple-600">{profile?.certificates || 0}</p>
+              </CardContent>
+            </Card>
           </div>
 
           {/* Main Dashboard Grid */}

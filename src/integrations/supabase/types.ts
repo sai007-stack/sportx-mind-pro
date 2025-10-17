@@ -56,6 +56,81 @@ export type Database = {
         }
         Relationships: []
       }
+      user_profiles: {
+        Row: {
+          best_streak: number
+          certificates: number
+          created_at: string
+          current_streak: number
+          gold_medals: number
+          id: string
+          last_workout_date: string | null
+          silver_medals: number
+          total_points: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          best_streak?: number
+          certificates?: number
+          created_at?: string
+          current_streak?: number
+          gold_medals?: number
+          id?: string
+          last_workout_date?: string | null
+          silver_medals?: number
+          total_points?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          best_streak?: number
+          certificates?: number
+          created_at?: string
+          current_streak?: number
+          gold_medals?: number
+          id?: string
+          last_workout_date?: string | null
+          silver_medals?: number
+          total_points?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      workout_sessions: {
+        Row: {
+          accuracy: number
+          created_at: string
+          id: string
+          medal_type: string | null
+          points_earned: number
+          sport: string | null
+          user_id: string
+          workout_date: string
+        }
+        Insert: {
+          accuracy: number
+          created_at?: string
+          id?: string
+          medal_type?: string | null
+          points_earned: number
+          sport?: string | null
+          user_id: string
+          workout_date?: string
+        }
+        Update: {
+          accuracy?: number
+          created_at?: string
+          id?: string
+          medal_type?: string | null
+          points_earned?: number
+          sport?: string | null
+          user_id?: string
+          workout_date?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

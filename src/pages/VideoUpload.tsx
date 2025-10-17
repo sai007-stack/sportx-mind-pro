@@ -11,6 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Upload, Video, Play, Pause, Star, Volume2, VolumeX, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { calculatePoints, getMedalType, updateStreak, checkCertificateEligibility } from "@/utils/gamification";
+import { SessionSummaryCard } from "@/components/SessionSummaryCard";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const VideoUpload = () => {
   const navigate = useNavigate();
@@ -35,6 +38,8 @@ const VideoUpload = () => {
   } | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [rating, setRating] = useState(0);
+  const [showSummary, setShowSummary] = useState(false);
+  const [sessionSummary, setSessionSummary] = useState<any>(null);
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -264,6 +269,9 @@ const VideoUpload = () => {
 
       setFeedback(data);
       setAnalysisProgress(100);
+
+      // Save workout session with gamification
+      await saveWorkoutSession(data.score, selectedSport);
       
     } catch (error) {
       console.error('Analysis error:', error);
@@ -274,6 +282,106 @@ const VideoUpload = () => {
       });
     } finally {
       setIsAnalyzing(false);
+    }
+  };
+
+  const saveWorkoutSession = async (score: number, sport: string) => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      // Calculate gamification values
+      const accuracy = score;
+      const points = calculatePoints(accuracy);
+      const medal = getMedalType(accuracy);
+
+      // Get or create user profile
+      let { data: profile, error: profileError } = await supabase
+        .from('user_profiles')
+        .select('*')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (!profile) {
+        const { data: newProfile, error: insertError } = await supabase
+          .from('user_profiles')
+          .insert([{ user_id: user.id }])
+          .select()
+          .single();
+
+        if (insertError) throw insertError;
+        profile = newProfile;
+      }
+
+      // Update streak
+      const { newStreak, streakBroken } = updateStreak(
+        profile.last_workout_date,
+        profile.current_streak
+      );
+
+      const bestStreak = Math.max(newStreak, profile.best_streak);
+
+      // Calculate new totals
+      const newTotalPoints = (profile.total_points || 0) + points;
+      const newGoldMedals = (profile.gold_medals || 0) + (medal === 'gold' ? 1 : 0);
+      const newSilverMedals = (profile.silver_medals || 0) + (medal === 'silver' ? 1 : 0);
+
+      // Check for certificate eligibility
+      const hadCertificate = profile.certificates > 0;
+      const earnsCertificate = checkCertificateEligibility(newTotalPoints, bestStreak);
+      const certificateEarned = earnsCertificate && !hadCertificate;
+      const newCertificates = earnsCertificate ? (profile.certificates || 0) + (certificateEarned ? 1 : 0) : profile.certificates;
+
+      // Update profile
+      const { error: updateError } = await supabase
+        .from('user_profiles')
+        .update({
+          total_points: newTotalPoints,
+          current_streak: newStreak,
+          best_streak: bestStreak,
+          last_workout_date: new Date().toISOString().split('T')[0],
+          gold_medals: newGoldMedals,
+          silver_medals: newSilverMedals,
+          certificates: newCertificates,
+        })
+        .eq('user_id', user.id);
+
+      if (updateError) throw updateError;
+
+      // Save workout session
+      const { error: sessionError } = await supabase
+        .from('workout_sessions')
+        .insert([{
+          user_id: user.id,
+          workout_date: new Date().toISOString().split('T')[0],
+          accuracy: accuracy,
+          points_earned: points,
+          medal_type: medal,
+          sport: sport,
+        }]);
+
+      if (sessionError) throw sessionError;
+
+      // Show session summary
+      setSessionSummary({
+        accuracy,
+        points,
+        medal,
+        streakUpdate: {
+          current: newStreak,
+          increased: !streakBroken && newStreak > profile.current_streak,
+        },
+        certificateEarned,
+      });
+      setShowSummary(true);
+
+    } catch (error: any) {
+      console.error('Error saving workout session:', error);
+      toast({
+        title: 'Warning',
+        description: 'Analysis complete but failed to save progress',
+        variant: 'destructive',
+      });
     }
   };
 
@@ -622,6 +730,27 @@ const VideoUpload = () => {
             </Card>
           )}
         </div>
+
+        {/* Session Summary Dialog */}
+        <Dialog open={showSummary} onOpenChange={setShowSummary}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle className="sr-only">Workout Session Summary</DialogTitle>
+            </DialogHeader>
+            {sessionSummary && (
+              <SessionSummaryCard
+                accuracy={sessionSummary.accuracy}
+                points={sessionSummary.points}
+                medal={sessionSummary.medal}
+                streakUpdate={sessionSummary.streakUpdate}
+                certificateEarned={sessionSummary.certificateEarned}
+              />
+            )}
+            <Button onClick={() => setShowSummary(false)} className="w-full mt-4">
+              Continue
+            </Button>
+          </DialogContent>
+        </Dialog>
       </div>
     </Layout>
   );

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, Zap, User, Settings, LogOut, ChevronDown } from "lucide-react";
+import { Menu, X, Zap, User, Settings, LogOut, ChevronDown, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -80,6 +80,14 @@ const Header = () => {
               }`}
             >
               Dashboard
+            </Link>
+            <Link
+              to="/progress"
+              className={`font-medium transition-colors hover:text-primary ${
+                isActive("/progress") ? "text-primary" : "text-muted-foreground"
+              }`}
+            >
+              Progress
             </Link>
             <Link
               to="/leaderboard"
@@ -184,6 +192,15 @@ const Header = () => {
                 onClick={() => setIsMenuOpen(false)}
               >
                 Dashboard
+              </Link>
+              <Link
+                to="/progress"
+                className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
+                  isActive("/progress") ? "text-primary bg-accent" : "text-muted-foreground"
+                }`}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Progress
               </Link>
               <Link
                 to="/leaderboard"
