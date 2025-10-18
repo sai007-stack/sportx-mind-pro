@@ -2,3 +2,6 @@ project_id = "ukjihbdewaqgkvaabfsw"
 
 [functions.analyze-sports-file]
 verify_jwt = false
+
+[functions.medical-ai-chat]
+verify_jwt = false

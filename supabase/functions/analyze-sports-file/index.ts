@@ -269,13 +269,105 @@ Keep working hard on your ${sport} development!`;
       );
     }
 
+    // Analyze for injury risks if video data is available
+    let injuryRiskPercentage = 0;
+    let affectedBodyParts: string[] = [];
+    let injuryWarnings: string[] = [];
+    let preventiveActions: string[] = [];
+
+    if (videoData) {
+      try {
+        const injuryAnalysisResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${openAIApiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            messages: [
+              {
+                role: 'system',
+                content: `You are an expert sports medicine and biomechanics specialist. Analyze movement patterns for injury risks focusing on posture, joint angles, and biomechanical stress.`
+              },
+              {
+                role: 'user',
+                content: [
+                  {
+                    type: 'text',
+                    text: `Analyze this ${sport} performance image for injury risks. Provide:
+1. Injury risk percentage (0-100)
+2. Affected body parts (e.g., knee, shoulder, lower back)
+3. Specific risky movements or postures detected
+4. Preventive actions to reduce injury risk
+
+Format your response as:
+RISK: [number]%
+BODY_PARTS: [comma-separated list]
+WARNINGS: [bullet points of risky movements]
+PREVENTIVE: [bullet points of preventive actions]`
+                  },
+                  {
+                    type: 'image_url',
+                    image_url: {
+                      url: videoData
+                    }
+                  }
+                ]
+              }
+            ],
+            max_tokens: 800,
+            temperature: 0.5,
+          }),
+        });
+
+        if (injuryAnalysisResponse.ok) {
+          const injuryData = await injuryAnalysisResponse.json();
+          const injuryAnalysis = injuryData.choices[0]?.message?.content || '';
+          
+          console.log('Injury analysis:', injuryAnalysis);
+          
+          // Parse injury risk percentage
+          const riskMatch = injuryAnalysis.match(/RISK:\s*(\d+)%/i);
+          if (riskMatch) {
+            injuryRiskPercentage = parseInt(riskMatch[1]);
+          }
+          
+          // Parse affected body parts
+          const bodyPartsMatch = injuryAnalysis.match(/BODY_PARTS:\s*([^\n]+)/i);
+          if (bodyPartsMatch) {
+            affectedBodyParts = bodyPartsMatch[1].split(',').map((part: string) => part.trim()).filter((p: string) => p.length > 0);
+          }
+          
+          // Parse warnings
+          const warningsSection = injuryAnalysis.match(/WARNINGS:(.*?)(?=PREVENTIVE:|$)/is);
+          if (warningsSection) {
+            injuryWarnings = warningsSection[1].split(/[•\-\n]/).map((w: string) => w.trim()).filter((w: string) => w.length > 10);
+          }
+          
+          // Parse preventive actions
+          const preventiveSection = injuryAnalysis.match(/PREVENTIVE:(.*?)$/is);
+          if (preventiveSection) {
+            preventiveActions = preventiveSection[1].split(/[•\-\n]/).map((a: string) => a.trim()).filter((a: string) => a.length > 10);
+          }
+        }
+      } catch (injuryError) {
+        console.error('Injury analysis failed:', injuryError);
+        // Continue without injury data if analysis fails
+      }
+    }
+
     const result = {
       analysis: analysis,
       score: extractedScore,
       improvements: improvements,
       sport: sport,
       fileName: fileName,
-      recommendations: `Based on your ${sport} data analysis, focus on consistent improvement and tracking your progress over time.`
+      recommendations: `Based on your ${sport} data analysis, focus on consistent improvement and tracking your progress over time.`,
+      injuryRiskPercentage,
+      affectedBodyParts,
+      injuryWarnings,
+      preventiveActions,
     };
 
     console.log('Analysis completed:', { score: extractedScore, sport, fileName });

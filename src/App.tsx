@@ -14,6 +14,7 @@ import CoachDashboard from "./pages/CoachDashboard";
 import VideoUpload from "./pages/VideoUpload";
 import Leaderboard from "./pages/Leaderboard";
 import Progress from "./pages/Progress";
+import MedicalAI from "./pages/MedicalAI";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -36,6 +37,7 @@ const App = () => (
           <Route path="/video-upload" element={<VideoUpload />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/progress" element={<Progress />} />
+          <Route path="/medical-ai" element={<MedicalAI />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

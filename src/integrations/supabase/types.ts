@@ -101,30 +101,42 @@ export type Database = {
       workout_sessions: {
         Row: {
           accuracy: number
+          affected_body_parts: string[] | null
           created_at: string
           id: string
+          injury_risk_percentage: number | null
+          injury_warnings: string[] | null
           medal_type: string | null
           points_earned: number
+          preventive_actions: string[] | null
           sport: string | null
           user_id: string
           workout_date: string
         }
         Insert: {
           accuracy: number
+          affected_body_parts?: string[] | null
           created_at?: string
           id?: string
+          injury_risk_percentage?: number | null
+          injury_warnings?: string[] | null
           medal_type?: string | null
           points_earned: number
+          preventive_actions?: string[] | null
           sport?: string | null
           user_id: string
           workout_date?: string
         }
         Update: {
           accuracy?: number
+          affected_body_parts?: string[] | null
           created_at?: string
           id?: string
+          injury_risk_percentage?: number | null
+          injury_warnings?: string[] | null
           medal_type?: string | null
           points_earned?: number
+          preventive_actions?: string[] | null
           sport?: string | null
           user_id?: string
           workout_date?: string

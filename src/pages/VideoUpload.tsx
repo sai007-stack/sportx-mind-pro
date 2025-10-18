@@ -35,6 +35,10 @@ const VideoUpload = () => {
     improvements: string[];
     sport: string;
     fileName: string;
+    injuryRiskPercentage?: number;
+    affectedBodyParts?: string[];
+    injuryWarnings?: string[];
+    preventiveActions?: string[];
   } | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [rating, setRating] = useState(0);
@@ -271,7 +275,7 @@ const VideoUpload = () => {
       setAnalysisProgress(100);
 
       // Save workout session with gamification
-      await saveWorkoutSession(data.score, selectedSport);
+      await saveWorkoutSession(data.score, selectedSport, data);
       
     } catch (error) {
       console.error('Analysis error:', error);
@@ -285,7 +289,7 @@ const VideoUpload = () => {
     }
   };
 
-  const saveWorkoutSession = async (score: number, sport: string) => {
+  const saveWorkoutSession = async (score: number, sport: string, analysisData: any) => {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
@@ -348,7 +352,7 @@ const VideoUpload = () => {
 
       if (updateError) throw updateError;
 
-      // Save workout session
+      // Save workout session with injury data
       const { error: sessionError } = await supabase
         .from('workout_sessions')
         .insert([{
@@ -358,6 +362,10 @@ const VideoUpload = () => {
           points_earned: points,
           medal_type: medal,
           sport: sport,
+          injury_risk_percentage: analysisData.injuryRiskPercentage || 0,
+          affected_body_parts: analysisData.affectedBodyParts || [],
+          injury_warnings: analysisData.injuryWarnings || [],
+          preventive_actions: analysisData.preventiveActions || [],
         }]);
 
       if (sessionError) throw sessionError;
@@ -372,6 +380,8 @@ const VideoUpload = () => {
           increased: !streakBroken && newStreak > profile.current_streak,
         },
         certificateEarned,
+        injuryRiskPercentage: analysisData.injuryRiskPercentage || 0,
+        affectedBodyParts: analysisData.affectedBodyParts || [],
       });
       setShowSummary(true);
 
@@ -690,6 +700,63 @@ const VideoUpload = () => {
                   </div>
                 </div>
 
+                {/* Injury Risk Section */}
+                {feedback.injuryRiskPercentage !== undefined && feedback.injuryRiskPercentage > 0 && (
+                  <>
+                    <Separator />
+                    <div className="bg-red-50 dark:bg-red-950/20 p-4 rounded-lg border-2 border-red-500">
+                      <h4 className="font-semibold mb-3 text-red-700 dark:text-red-400 flex items-center gap-2">
+                        ⚠️ Injury Risk Detected: {feedback.injuryRiskPercentage}%
+                      </h4>
+                      
+                      {feedback.affectedBodyParts && feedback.affectedBodyParts.length > 0 && (
+                        <div className="mb-3">
+                          <p className="text-sm font-medium mb-2">Affected Areas:</p>
+                          <div className="flex flex-wrap gap-2">
+                            {feedback.affectedBodyParts.map((part, index) => (
+                              <Badge key={index} variant="destructive">
+                                {part}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {feedback.injuryWarnings && feedback.injuryWarnings.length > 0 && (
+                        <div className="mb-3">
+                          <p className="text-sm font-medium mb-2 text-red-700 dark:text-red-400">
+                            Risky Movements:
+                          </p>
+                          <div className="space-y-2">
+                            {feedback.injuryWarnings.map((warning, index) => (
+                              <div key={index} className="flex items-start gap-2">
+                                <div className="w-2 h-2 bg-red-500 rounded-full mt-1.5" />
+                                <span className="text-sm text-red-900 dark:text-red-300">{warning}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {feedback.preventiveActions && feedback.preventiveActions.length > 0 && (
+                        <div>
+                          <p className="text-sm font-medium mb-2 text-green-700 dark:text-green-400">
+                            Preventive Actions:
+                          </p>
+                          <div className="space-y-2">
+                            {feedback.preventiveActions.map((action, index) => (
+                              <div key={index} className="flex items-start gap-2">
+                                <div className="w-2 h-2 bg-green-500 rounded-full mt-1.5" />
+                                <span className="text-sm text-green-900 dark:text-green-300">{action}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+
                 <Separator />
 
                 <div>
@@ -744,6 +811,8 @@ const VideoUpload = () => {
                 medal={sessionSummary.medal}
                 streakUpdate={sessionSummary.streakUpdate}
                 certificateEarned={sessionSummary.certificateEarned}
+                injuryRiskPercentage={sessionSummary.injuryRiskPercentage}
+                affectedBodyParts={sessionSummary.affectedBodyParts}
               />
             )}
             <Button onClick={() => setShowSummary(false)} className="w-full mt-4">

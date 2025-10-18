@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Trophy, TrendingUp, Award, Flame } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Trophy, TrendingUp, Award, Flame, AlertTriangle } from 'lucide-react';
 import { ConfettiEffect } from './ConfettiEffect';
 
 interface SessionSummaryCardProps {
@@ -12,6 +13,8 @@ interface SessionSummaryCardProps {
     increased: boolean;
   };
   certificateEarned?: boolean;
+  injuryRiskPercentage?: number;
+  affectedBodyParts?: string[];
 }
 
 export const SessionSummaryCard = ({
@@ -20,6 +23,8 @@ export const SessionSummaryCard = ({
   medal,
   streakUpdate,
   certificateEarned = false,
+  injuryRiskPercentage = 0,
+  affectedBodyParts = [],
 }: SessionSummaryCardProps) => {
   const hasAward = medal !== 'none' || certificateEarned;
 
@@ -53,6 +58,19 @@ export const SessionSummaryCard = ({
               {streakUpdate.increased ? '🔥' : ''} {streakUpdate.current} Day Streak
             </span>
           </div>
+
+          {/* Injury Risk Alert */}
+          {injuryRiskPercentage > 0 && (
+            <Alert variant="destructive" className="border-2">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription>
+                <p className="font-semibold mb-1">Injury Risk: {injuryRiskPercentage}%</p>
+                {affectedBodyParts.length > 0 && (
+                  <p className="text-sm">Areas: {affectedBodyParts.join(', ')}</p>
+                )}
+              </AlertDescription>
+            </Alert>
+          )}
 
           {/* Awards */}
           {(medal !== 'none' || certificateEarned) && (

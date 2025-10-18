@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X, Zap, User, Settings, LogOut, ChevronDown, TrendingUp } from "lucide-react";
+import { Menu, X, Zap, User, Settings, LogOut, ChevronDown, TrendingUp, Stethoscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -88,6 +88,14 @@ const Header = () => {
               }`}
             >
               Progress
+            </Link>
+            <Link
+              to="/medical-ai"
+              className={`font-medium transition-colors hover:text-primary ${
+                isActive("/medical-ai") ? "text-primary" : "text-muted-foreground"
+              }`}
+            >
+              Medical AI
             </Link>
             <Link
               to="/leaderboard"
@@ -201,6 +209,15 @@ const Header = () => {
                 onClick={() => setIsMenuOpen(false)}
               >
                 Progress
+              </Link>
+              <Link
+                to="/medical-ai"
+                className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
+                  isActive("/medical-ai") ? "text-primary bg-accent" : "text-muted-foreground"
+                }`}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Medical AI
               </Link>
               <Link
                 to="/leaderboard"
