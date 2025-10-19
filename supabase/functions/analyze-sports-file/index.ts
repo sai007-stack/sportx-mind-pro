@@ -127,7 +127,7 @@ serve(async (req) => {
       messages = [
         {
           role: 'system',
-          content: `You are a professional sports coach specializing in ${sport}. Analyze the provided image/video frame for sports performance. Provide detailed, honest feedback with varied scores based on actual performance quality.`
+          content: `You are an elite sports biomechanics coach and movement analyst specializing in ${sport}. You combine expertise in kinesiology, sports medicine, and professional coaching. Analyze movement patterns with the precision of a top-tier professional, focusing on joint angles, muscle activation, timing, and biomechanical efficiency.`
         },
         {
           role: 'user',
@@ -140,18 +140,65 @@ serve(async (req) => {
             },
             {
               type: 'text',
-              text: `You are analyzing a real ${sport} performance in the image above. Look carefully at the image and provide:
+              text: `🎯 ADVANCED BIOMECHANICAL ANALYSIS - ${sport.toUpperCase()}
 
-1. A performance score out of 100 based on what you see (technique, form, body position, execution)
-2. Specific strengths you observe in the athlete's performance
-3. Specific areas for improvement based on what you see
-4. Practical training recommendations
+Analyze this ${sport} performance frame with professional precision. Act as a world-class coach providing detailed technical feedback.
 
-Important: You MUST analyze the actual image provided. Look at the athlete's form, technique, positioning, and movement. Give specific feedback based on what you observe.
+📊 **REQUIRED ANALYSIS STRUCTURE:**
+
+**1. POSE & JOINT ANALYSIS** (Track key joints and bones)
+- Identify positions of: shoulders, elbows, wrists, hips, knees, ankles, spine
+- Estimate joint angles where visible (e.g., "knee bend: ~135°, should be 120-130°")
+- Assess alignment: head position, shoulder level, hip rotation, foot placement
+- Note any asymmetries or imbalances between left/right sides
+
+**2. BIOMECHANICAL ASSESSMENT** (Compare to ideal standards)
+- Body posture and center of gravity
+- Timing and coordination of movement phases
+- Balance and weight distribution
+- Speed and power generation
+- Range of motion utilization
+- Muscle engagement patterns visible in the posture
+
+**3. TECHNICAL EVALUATION** (Correct vs Incorrect)
+Rate each aspect as: ✅ Correct | ⚠️ Needs Minor Adjustment | ❌ Incorrect
+- Overall form and technique
+- Specific movement phases
+- Body positioning
+- Joint alignment
+- Movement efficiency
+
+**4. PRECISE CORRECTIVE FEEDBACK** (Real-time coaching instructions)
+For each issue identified, provide SPECIFIC corrections:
+- "Rotate your left shoulder 8° forward"
+- "Bend knees to 120° angle instead of current 145°"
+- "Shift weight 60% to front foot, currently too far back"
+- "Keep spine at 15° forward lean, currently at 25°"
+Use exact measurements, directions, and coaching cues.
+
+**5. INJURY RISK PREDICTION**
+Based on the visible form issues:
+- Identify which joints/muscles are under excessive stress
+- Predict potential injuries if this form continues (e.g., "rotator cuff strain risk due to shoulder over-rotation")
+- Rate overall injury risk: Low / Moderate / High / Very High
+
+**6. PERFORMANCE SCORING**
+- Overall Score: X/100
+- Form Score: X/100
+- Technique Score: X/100
+- Efficiency Score: X/100
+- Safety Score: X/100
 
 Scoring guide: Beginner (40-60), Intermediate (60-75), Advanced (75-85), Elite (85-95)
 
-Start your response with "Score: X/100" where X is based on your analysis of the image.`
+**7. PERSONALIZED IMPROVEMENT PLAN**
+Create a targeted daily plan:
+- 3-5 specific drills to fix identified issues
+- Target metrics for next session (e.g., "achieve knee angle of 125±5°")
+- Progressive goals for the week
+- Key focus areas ranked by priority
+
+**FORMAT:** Start with "Score: X/100" then provide detailed analysis in the structure above. Be specific, measurable, and sound like a professional coach who notices every detail.`
             }
           ]
         }
@@ -189,7 +236,7 @@ Start your response with "Score: X/100". Be specific to ${sport} and provide act
           body: JSON.stringify({
             model: 'gpt-4o',
             messages: messages,
-            max_tokens: 1000,
+            max_tokens: 2000,
             temperature: 0.7,
           }),
       });
@@ -289,28 +336,62 @@ Keep working hard on your ${sport} development!`;
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: 'gpt-4o-mini',
+            model: 'gpt-4o',
             messages: [
               {
                 role: 'system',
-                content: `You are an expert sports medicine and biomechanics specialist. Analyze movement patterns for injury risks focusing on posture, joint angles, and biomechanical stress.`
+                content: `You are a sports medicine physician and certified biomechanics specialist with expertise in injury prevention, movement analysis, and physiotherapy. Analyze athletic movements for injury risks with medical precision.`
               },
               {
                 role: 'user',
                 content: [
                   {
                     type: 'text',
-                    text: `Analyze this ${sport} performance image for injury risks. Provide:
-1. Injury risk percentage (0-100)
-2. Affected body parts (e.g., knee, shoulder, lower back)
-3. Specific risky movements or postures detected
-4. Preventive actions to reduce injury risk
+                    text: `🏥 MEDICAL INJURY RISK ASSESSMENT - ${sport.toUpperCase()}
 
-Format your response as:
+Analyze this ${sport} movement frame for injury risks with medical precision.
+
+**COMPREHENSIVE INJURY ANALYSIS:**
+
+1. **Joint Stress Analysis**
+   - Identify joints under excessive load or poor alignment
+   - Assess biomechanical stress points
+   - Note any dangerous joint angles or positions
+
+2. **Muscle & Tendon Risk**
+   - Identify overworked muscle groups
+   - Spot potential strain or tear risks
+   - Note improper muscle activation patterns
+
+3. **Specific Injury Predictions**
+   - List likely injuries if this form continues (e.g., "ACL strain risk from knee valgus collapse")
+   - Explain WHY each injury could occur based on visible mechanics
+   - Categorize by severity: Minor / Moderate / Severe / Critical
+
+4. **Body Parts at Risk** (with injury types)
+   - Format: "Body part: Specific injury risk" (e.g., "Right knee: Patellar tendinitis, meniscus stress")
+
+5. **Preventive Medical Recommendations**
+   - Immediate corrective actions (biomechanical fixes)
+   - Strengthening exercises for vulnerable areas
+   - Flexibility/mobility work needed
+   - Recovery protocols if continuing this activity
+   - When to seek professional medical evaluation
+
+6. **Overall Risk Rating**: [0-100]%
+   - 0-20%: Low risk, good form
+   - 21-40%: Moderate risk, needs attention
+   - 41-60%: High risk, immediate correction needed
+   - 61-80%: Very high risk, stop and correct
+   - 81-100%: Critical risk, injury imminent
+
+**REQUIRED FORMAT:**
 RISK: [number]%
-BODY_PARTS: [comma-separated list]
-WARNINGS: [bullet points of risky movements]
-PREVENTIVE: [bullet points of preventive actions]`
+BODY_PARTS: [comma-separated list with injury types]
+WARNINGS: [bullet points with specific biomechanical issues and predicted injuries]
+PREVENTIVE: [bullet points with medical recommendations and exercises]
+
+Be specific, use medical terminology where appropriate, and provide actionable physiotherapy guidance.`
                   },
                   {
                     type: 'image_url',
@@ -321,7 +402,7 @@ PREVENTIVE: [bullet points of preventive actions]`
                 ]
               }
             ],
-            max_tokens: 800,
+            max_tokens: 1500,
             temperature: 0.5,
           }),
         });
