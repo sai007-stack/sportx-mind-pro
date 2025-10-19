@@ -79,10 +79,18 @@ const Competitions = () => {
     setFilteredCompetitions(filtered);
   };
 
-  const getSportTypes = () => {
-    const types = new Set(competitions.map(c => c.sport_type));
-    return Array.from(types);
-  };
+  const predefinedSports = [
+    "Football",
+    "Swimming",
+    "Cricket",
+    "Basketball",
+    "Tennis",
+    "Running",
+    "Cycling",
+    "Soccer",
+    "Volleyball",
+    "Baseball"
+  ];
 
   const getLevelBadgeVariant = (level: string) => {
     switch (level) {
@@ -124,7 +132,7 @@ const Competitions = () => {
                 </SelectTrigger>
                 <SelectContent className="bg-card z-50">
                   <SelectItem value="all">All Sports</SelectItem>
-                  {getSportTypes().map(sport => (
+                  {predefinedSports.map(sport => (
                     <SelectItem key={sport} value={sport}>{sport}</SelectItem>
                   ))}
                 </SelectContent>
