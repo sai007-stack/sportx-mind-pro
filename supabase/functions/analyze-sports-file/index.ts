@@ -133,20 +133,25 @@ serve(async (req) => {
           role: 'user',
           content: [
             {
-              type: 'text',
-              text: `Analyze this ${sport} performance image critically and provide:
-1. An honest performance score out of 100 (vary your scores - don't always give the same number. Consider technique, form, execution quality)
-2. Key strengths identified in the performance
-3. Specific areas for improvement with actionable advice
-4. Training recommendations
-
-Be critical and vary your scores based on what you actually see. A beginner should get 40-60, intermediate 60-75, advanced 75-85, elite 85-95. Start your response with "Score: X/100" where X is your assessment.`
-            },
-            {
               type: 'image_url',
               image_url: {
                 url: videoData
               }
+            },
+            {
+              type: 'text',
+              text: `You are analyzing a real ${sport} performance in the image above. Look carefully at the image and provide:
+
+1. A performance score out of 100 based on what you see (technique, form, body position, execution)
+2. Specific strengths you observe in the athlete's performance
+3. Specific areas for improvement based on what you see
+4. Practical training recommendations
+
+Important: You MUST analyze the actual image provided. Look at the athlete's form, technique, positioning, and movement. Give specific feedback based on what you observe.
+
+Scoring guide: Beginner (40-60), Intermediate (60-75), Advanced (75-85), Elite (85-95)
+
+Start your response with "Score: X/100" where X is based on your analysis of the image.`
             }
           ]
         }
@@ -181,12 +186,12 @@ Start your response with "Score: X/100". Be specific to ${sport} and provide act
           'Authorization': `Bearer ${openAIApiKey}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          model: 'gpt-4o-mini',
-          messages: messages,
-          max_tokens: 1000,
-          temperature: 0.7,
-        }),
+          body: JSON.stringify({
+            model: 'gpt-4o',
+            messages: messages,
+            max_tokens: 1000,
+            temperature: 0.7,
+          }),
       });
 
       if (!response.ok) {
