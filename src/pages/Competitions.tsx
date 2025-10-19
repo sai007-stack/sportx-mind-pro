@@ -122,7 +122,7 @@ const Competitions = () => {
                 <SelectTrigger className="w-full sm:w-[200px] bg-card">
                   <SelectValue placeholder="All Sports" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-card z-50">
                   <SelectItem value="all">All Sports</SelectItem>
                   {getSportTypes().map(sport => (
                     <SelectItem key={sport} value={sport}>{sport}</SelectItem>
@@ -134,7 +134,7 @@ const Competitions = () => {
                 <SelectTrigger className="w-full sm:w-[200px] bg-card">
                   <SelectValue placeholder="All Levels" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-card z-50">
                   <SelectItem value="all">All Levels</SelectItem>
                   <SelectItem value="college">College</SelectItem>
                   <SelectItem value="state">State</SelectItem>
