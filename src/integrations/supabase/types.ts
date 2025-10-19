@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      competitions: {
+        Row: {
+          competition_date: string
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          level: Database["public"]["Enums"]["competition_level"]
+          location: string
+          name: string
+          past_winners: Json | null
+          prize_details: string | null
+          registration_link: string | null
+          sport_type: string
+          updated_at: string
+        }
+        Insert: {
+          competition_date: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          level: Database["public"]["Enums"]["competition_level"]
+          location: string
+          name: string
+          past_winners?: Json | null
+          prize_details?: string | null
+          registration_link?: string | null
+          sport_type: string
+          updated_at?: string
+        }
+        Update: {
+          competition_date?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          level?: Database["public"]["Enums"]["competition_level"]
+          location?: string
+          name?: string
+          past_winners?: Json | null
+          prize_details?: string | null
+          registration_link?: string | null
+          sport_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       leaderboard: {
         Row: {
           avatar_url: string | null
@@ -151,7 +199,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      competition_level: "college" | "state" | "national" | "international"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -278,6 +326,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      competition_level: ["college", "state", "national", "international"],
+    },
   },
 } as const

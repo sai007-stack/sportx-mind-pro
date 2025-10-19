@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Play, Target, Trophy, Brain, Video, BarChart3, Users, CheckCircle } from "lucide-react";
+import { Play, Target, Trophy, Brain, Video, BarChart3, Users, CheckCircle, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Layout from "@/components/Layout";
@@ -52,7 +52,7 @@ const Index = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {/* AI Video Analysis */}
             <Card className="card-sport group">
               <CardHeader>
@@ -106,6 +106,35 @@ const Index = () => {
                   <li className="flex items-center">
                     <CheckCircle className="h-4 w-4 text-secondary mr-2" />
                     <span className="text-sm">Training video library</span>
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            {/* Competitions */}
+            <Card className="card-sport group">
+              <CardHeader>
+                <div className="bg-gradient-to-br from-primary to-purple-500 p-3 rounded-lg w-fit mb-4 group-hover:shadow-glow transition-all duration-300">
+                  <Calendar className="h-8 w-8 text-white" />
+                </div>
+                <CardTitle className="text-2xl">Competitions</CardTitle>
+                <CardDescription className="text-base">
+                  Discover and register for upcoming sports competitions at college, state, and national levels.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2">
+                  <li className="flex items-center">
+                    <CheckCircle className="h-4 w-4 text-secondary mr-2" />
+                    <span className="text-sm">Event discovery</span>
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="h-4 w-4 text-secondary mr-2" />
+                    <span className="text-sm">Filter by sport & level</span>
+                  </li>
+                  <li className="flex items-center">
+                    <CheckCircle className="h-4 w-4 text-secondary mr-2" />
+                    <span className="text-sm">Past winners showcase</span>
                   </li>
                 </ul>
               </CardContent>

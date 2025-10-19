@@ -98,6 +98,14 @@ const Header = () => {
               Medical AI
             </Link>
             <Link
+              to="/competitions"
+              className={`font-medium transition-colors hover:text-primary ${
+                isActive("/competitions") ? "text-primary" : "text-muted-foreground"
+              }`}
+            >
+              Competitions
+            </Link>
+            <Link
               to="/leaderboard"
               className={`font-medium transition-colors hover:text-primary ${
                 isActive("/leaderboard") ? "text-primary" : "text-muted-foreground"
@@ -218,6 +226,15 @@ const Header = () => {
                 onClick={() => setIsMenuOpen(false)}
               >
                 Medical AI
+              </Link>
+              <Link
+                to="/competitions"
+                className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
+                  isActive("/competitions") ? "text-primary bg-accent" : "text-muted-foreground"
+                }`}
+                onClick={() => setIsMenuOpen(false)}
+              >
+                Competitions
               </Link>
               <Link
                 to="/leaderboard"
