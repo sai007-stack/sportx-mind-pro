@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { Calendar, MapPin, Trophy, ExternalLink, Filter } from "lucide-react";
+import { Calendar, MapPin, Trophy, ExternalLink, Filter, Search } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
 import Layout from "@/components/Layout";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
@@ -29,6 +30,8 @@ const Competitions = () => {
   const [loading, setLoading] = useState(true);
   const [sportFilter, setSportFilter] = useState<string>("all");
   const [levelFilter, setLevelFilter] = useState<string>("all");
+  const [locationFilter, setLocationFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeTab, setActiveTab] = useState<string>("upcoming");
 
   useEffect(() => {
@@ -37,7 +40,7 @@ const Competitions = () => {
 
   useEffect(() => {
     applyFilters();
-  }, [competitions, sportFilter, levelFilter, activeTab]);
+  }, [competitions, sportFilter, levelFilter, locationFilter, searchQuery, activeTab]);
 
   const fetchCompetitions = async () => {
     setLoading(true);
@@ -76,8 +79,27 @@ const Competitions = () => {
       filtered = filtered.filter(comp => comp.level === levelFilter);
     }
 
+    // Filter by location
+    if (locationFilter !== "all") {
+      filtered = filtered.filter(comp => comp.location === locationFilter);
+    }
+
+    // Filter by search query
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(comp => 
+        comp.name.toLowerCase().includes(query) ||
+        comp.description?.toLowerCase().includes(query) ||
+        comp.sport_type.toLowerCase().includes(query) ||
+        comp.location.toLowerCase().includes(query)
+      );
+    }
+
     setFilteredCompetitions(filtered);
   };
+
+  // Get unique locations from competitions
+  const uniqueLocations = Array.from(new Set(competitions.map(comp => comp.location))).sort();
 
   const predefinedSports = [
     "Football",
@@ -120,12 +142,26 @@ const Competitions = () => {
       {/* Filters Section */}
       <section className="py-8 bg-muted">
         <div className="container mx-auto px-4 lg:px-6">
-          <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+          <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2">
               <Filter className="h-5 w-5 text-muted-foreground" />
               <span className="font-medium">Filters:</span>
             </div>
-            <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
+            
+            {/* Search Bar */}
+            <div className="relative w-full">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                type="text"
+                placeholder="Search competitions by name, sport, or location..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 w-full bg-card"
+              />
+            </div>
+
+            {/* Filter Dropdowns */}
+            <div className="flex flex-col sm:flex-row gap-4">
               <Select value={sportFilter} onValueChange={setSportFilter}>
                 <SelectTrigger className="w-full sm:w-[200px] bg-card">
                   <SelectValue placeholder="All Sports" />
@@ -150,6 +186,18 @@ const Competitions = () => {
                   <SelectItem value="international">International</SelectItem>
                 </SelectContent>
               </Select>
+
+              <Select value={locationFilter} onValueChange={setLocationFilter}>
+                <SelectTrigger className="w-full sm:w-[200px] bg-card">
+                  <SelectValue placeholder="All Locations" />
+                </SelectTrigger>
+                <SelectContent className="bg-card z-50">
+                  <SelectItem value="all">All Locations</SelectItem>
+                  {uniqueLocations.map(location => (
+                    <SelectItem key={location} value={location}>{location}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
         </div>
@@ -171,9 +219,23 @@ const Competitions = () => {
                 </div>
               ) : filteredCompetitions.length === 0 ? (
                 <div className="text-center py-12">
-                  <Trophy className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground text-lg">No upcoming competitions found</p>
-                  <p className="text-muted-foreground text-sm mt-2">Try adjusting your filters</p>
+                  <Trophy className="h-16 w-16 text-muted-foreground mx-auto mb-4 opacity-50" />
+                  <p className="text-lg font-semibold mb-2">No competitions available right now</p>
+                  <p className="text-muted-foreground">Check back soon for exciting new events! 🎉</p>
+                  {(sportFilter !== "all" || levelFilter !== "all" || locationFilter !== "all" || searchQuery) && (
+                    <Button 
+                      variant="outline" 
+                      className="mt-4"
+                      onClick={() => {
+                        setSportFilter("all");
+                        setLevelFilter("all");
+                        setLocationFilter("all");
+                        setSearchQuery("");
+                      }}
+                    >
+                      Clear Filters
+                    </Button>
+                  )}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -206,11 +268,11 @@ const Competitions = () => {
                             {competition.prize_details}
                           </div>
                         )}
-                        {competition.registration_link && (
-                          <Button 
-                            className="w-full btn-sport" 
-                            asChild
-                          >
+                        <Button 
+                          className="w-full btn-sport" 
+                          asChild={!!competition.registration_link}
+                        >
+                          {competition.registration_link ? (
                             <a 
                               href={competition.registration_link} 
                               target="_blank" 
@@ -220,8 +282,13 @@ const Competitions = () => {
                               Register Now
                               <ExternalLink className="ml-2 h-4 w-4" />
                             </a>
-                          </Button>
-                        )}
+                          ) : (
+                            <span className="flex items-center justify-center cursor-default">
+                              Learn More
+                              <ExternalLink className="ml-2 h-4 w-4" />
+                            </span>
+                          )}
+                        </Button>
                       </CardContent>
                     </Card>
                   ))}
@@ -236,8 +303,9 @@ const Competitions = () => {
                 </div>
               ) : filteredCompetitions.length === 0 ? (
                 <div className="text-center py-12">
-                  <Trophy className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground text-lg">No past competitions found</p>
+                  <Trophy className="h-16 w-16 text-muted-foreground mx-auto mb-4 opacity-50" />
+                  <p className="text-lg font-semibold mb-2">No past events found</p>
+                  <p className="text-muted-foreground">Try adjusting your filters</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
