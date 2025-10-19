@@ -127,7 +127,7 @@ serve(async (req) => {
       messages = [
         {
           role: 'system',
-          content: `You are an elite sports biomechanics coach and movement analyst specializing in ${sport}. You combine expertise in kinesiology, sports medicine, and professional coaching. Analyze movement patterns with the precision of a top-tier professional, focusing on joint angles, muscle activation, timing, and biomechanical efficiency.`
+          content: `You are an elite sports biomechanics coach and movement analyst specializing in ${sport}. You have analyzed thousands of athletes and provide detailed technical feedback. You MUST analyze every image provided - this is your core function. Examine joint angles, posture, body positioning, technique, and movement patterns visible in the frame.`
         },
         {
           role: 'user',
@@ -140,65 +140,56 @@ serve(async (req) => {
             },
             {
               type: 'text',
-              text: `🎯 ADVANCED BIOMECHANICAL ANALYSIS - ${sport.toUpperCase()}
+              text: `ANALYZE THE ${sport.toUpperCase()} PERFORMANCE IN THE IMAGE ABOVE.
 
-Analyze this ${sport} performance frame with professional precision. Act as a world-class coach providing detailed technical feedback.
+You are looking at an athlete performing ${sport}. Your job is to analyze what you see in this specific frame.
 
-📊 **REQUIRED ANALYSIS STRUCTURE:**
+**YOUR ANALYSIS MUST INCLUDE:**
 
-**1. POSE & JOINT ANALYSIS** (Track key joints and bones)
-- Identify positions of: shoulders, elbows, wrists, hips, knees, ankles, spine
-- Estimate joint angles where visible (e.g., "knee bend: ~135°, should be 120-130°")
-- Assess alignment: head position, shoulder level, hip rotation, foot placement
-- Note any asymmetries or imbalances between left/right sides
+**1. JOINT & BODY POSITION ANALYSIS**
+Describe what you observe:
+- Head, shoulder, and spine alignment
+- Arm positions and elbow angles (estimate degrees)
+- Hip, knee, and ankle positions
+- Foot placement and stance width
+- Body balance and weight distribution
 
-**2. BIOMECHANICAL ASSESSMENT** (Compare to ideal standards)
-- Body posture and center of gravity
-- Timing and coordination of movement phases
-- Balance and weight distribution
-- Speed and power generation
-- Range of motion utilization
-- Muscle engagement patterns visible in the posture
+**2. TECHNIQUE EVALUATION**
+Based on the visible posture:
+- What's done correctly ✅
+- What needs adjustment ⚠️
+- What's incorrect ❌
+Rate the overall technique visible in this frame.
 
-**3. TECHNICAL EVALUATION** (Correct vs Incorrect)
-Rate each aspect as: ✅ Correct | ⚠️ Needs Minor Adjustment | ❌ Incorrect
-- Overall form and technique
-- Specific movement phases
-- Body positioning
-- Joint alignment
-- Movement efficiency
+**3. SPECIFIC CORRECTIVE COACHING**
+For any issues you spot, give precise instructions:
+Example: "Shift weight forward 10cm", "Rotate shoulder 5° clockwise", "Lower hips by 3 inches"
+Be specific and measurable.
 
-**4. PRECISE CORRECTIVE FEEDBACK** (Real-time coaching instructions)
-For each issue identified, provide SPECIFIC corrections:
-- "Rotate your left shoulder 8° forward"
-- "Bend knees to 120° angle instead of current 145°"
-- "Shift weight 60% to front foot, currently too far back"
-- "Keep spine at 15° forward lean, currently at 25°"
-Use exact measurements, directions, and coaching cues.
+**4. BIOMECHANICAL OBSERVATIONS**
+- Assess movement efficiency visible in this position
+- Identify any strain points or imbalanced loading
+- Comment on power generation potential from this position
 
-**5. INJURY RISK PREDICTION**
-Based on the visible form issues:
-- Identify which joints/muscles are under excessive stress
-- Predict potential injuries if this form continues (e.g., "rotator cuff strain risk due to shoulder over-rotation")
-- Rate overall injury risk: Low / Moderate / High / Very High
+**5. INJURY RISK ASSESSMENT**
+- Spot any dangerous joint angles or positions
+- Identify which body parts are at risk
+- Rate risk level: Low/Moderate/High
 
-**6. PERFORMANCE SCORING**
-- Overall Score: X/100
-- Form Score: X/100
-- Technique Score: X/100
-- Efficiency Score: X/100
-- Safety Score: X/100
+**6. SCORES**
+- Overall Performance Score: X/100
+- Technical Form Score: X/100  
+- Safety/Injury Prevention Score: X/100
 
-Scoring guide: Beginner (40-60), Intermediate (60-75), Advanced (75-85), Elite (85-95)
+Guide: Beginner (40-60), Intermediate (60-75), Advanced (75-85), Elite (85-95)
 
 **7. PERSONALIZED IMPROVEMENT PLAN**
-Create a targeted daily plan:
-- 3-5 specific drills to fix identified issues
-- Target metrics for next session (e.g., "achieve knee angle of 125±5°")
-- Progressive goals for the week
-- Key focus areas ranked by priority
+List 3-5 specific drills or corrections to improve this movement:
+- Drill name and description
+- Target metric to achieve
+- Expected improvement timeline
 
-**FORMAT:** Start with "Score: X/100" then provide detailed analysis in the structure above. Be specific, measurable, and sound like a professional coach who notices every detail.`
+**IMPORTANT:** Start your response with "Score: X/100" then provide the full analysis. Analyze the actual image - describe what you see in the athlete's position and form.`
             }
           ]
         }
