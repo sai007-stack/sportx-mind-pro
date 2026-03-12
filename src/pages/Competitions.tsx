@@ -89,8 +89,8 @@ const Competitions = () => {
       filtered = filtered.filter(comp => 
         comp.name.toLowerCase().includes(query) ||
         comp.description?.toLowerCase().includes(query) ||
-        comp.sport_type.toLowerCase().includes(query) ||
-        comp.location.toLowerCase().includes(query)
+        comp.sport.toLowerCase().includes(query) ||
+        comp.location?.toLowerCase().includes(query)
       );
     }
 
