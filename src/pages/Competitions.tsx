@@ -259,7 +259,7 @@ const Competitions = () => {
                         </div>
                         <div className="flex items-center text-sm text-muted-foreground">
                           <MapPin className="h-4 w-4 mr-2 text-secondary" />
-                          {competition.location}
+                          {competition.location || 'TBA'}
                         </div>
                         <Button 
                           className="w-full btn-sport" 
