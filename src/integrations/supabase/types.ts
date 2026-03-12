@@ -10,187 +10,11 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "13.0.5"
+    PostgrestVersion: "14.4"
   }
   public: {
     Tables: {
-      competitions: {
-        Row: {
-          competition_date: string
-          created_at: string
-          description: string | null
-          id: string
-          image_url: string | null
-          level: Database["public"]["Enums"]["competition_level"]
-          location: string
-          name: string
-          past_winners: Json | null
-          prize_details: string | null
-          registration_link: string | null
-          sport_type: string
-          updated_at: string
-        }
-        Insert: {
-          competition_date: string
-          created_at?: string
-          description?: string | null
-          id?: string
-          image_url?: string | null
-          level: Database["public"]["Enums"]["competition_level"]
-          location: string
-          name: string
-          past_winners?: Json | null
-          prize_details?: string | null
-          registration_link?: string | null
-          sport_type: string
-          updated_at?: string
-        }
-        Update: {
-          competition_date?: string
-          created_at?: string
-          description?: string | null
-          id?: string
-          image_url?: string | null
-          level?: Database["public"]["Enums"]["competition_level"]
-          location?: string
-          name?: string
-          past_winners?: Json | null
-          prize_details?: string | null
-          registration_link?: string | null
-          sport_type?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
-      leaderboard: {
-        Row: {
-          avatar_url: string | null
-          country: string | null
-          created_at: string
-          games_played: number
-          id: string
-          level: number
-          player_name: string
-          rank: number | null
-          score: number
-          updated_at: string
-          wins: number
-        }
-        Insert: {
-          avatar_url?: string | null
-          country?: string | null
-          created_at?: string
-          games_played?: number
-          id?: string
-          level?: number
-          player_name: string
-          rank?: number | null
-          score?: number
-          updated_at?: string
-          wins?: number
-        }
-        Update: {
-          avatar_url?: string | null
-          country?: string | null
-          created_at?: string
-          games_played?: number
-          id?: string
-          level?: number
-          player_name?: string
-          rank?: number | null
-          score?: number
-          updated_at?: string
-          wins?: number
-        }
-        Relationships: []
-      }
-      user_profiles: {
-        Row: {
-          best_streak: number
-          certificates: number
-          created_at: string
-          current_streak: number
-          gold_medals: number
-          id: string
-          last_workout_date: string | null
-          silver_medals: number
-          total_points: number
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          best_streak?: number
-          certificates?: number
-          created_at?: string
-          current_streak?: number
-          gold_medals?: number
-          id?: string
-          last_workout_date?: string | null
-          silver_medals?: number
-          total_points?: number
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          best_streak?: number
-          certificates?: number
-          created_at?: string
-          current_streak?: number
-          gold_medals?: number
-          id?: string
-          last_workout_date?: string | null
-          silver_medals?: number
-          total_points?: number
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      workout_sessions: {
-        Row: {
-          accuracy: number
-          affected_body_parts: string[] | null
-          created_at: string
-          id: string
-          injury_risk_percentage: number | null
-          injury_warnings: string[] | null
-          medal_type: string | null
-          points_earned: number
-          preventive_actions: string[] | null
-          sport: string | null
-          user_id: string
-          workout_date: string
-        }
-        Insert: {
-          accuracy: number
-          affected_body_parts?: string[] | null
-          created_at?: string
-          id?: string
-          injury_risk_percentage?: number | null
-          injury_warnings?: string[] | null
-          medal_type?: string | null
-          points_earned: number
-          preventive_actions?: string[] | null
-          sport?: string | null
-          user_id: string
-          workout_date?: string
-        }
-        Update: {
-          accuracy?: number
-          affected_body_parts?: string[] | null
-          created_at?: string
-          id?: string
-          injury_risk_percentage?: number | null
-          injury_warnings?: string[] | null
-          medal_type?: string | null
-          points_earned?: number
-          preventive_actions?: string[] | null
-          sport?: string | null
-          user_id?: string
-          workout_date?: string
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Views: {
       [_ in never]: never
@@ -199,7 +23,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      competition_level: "college" | "state" | "national" | "international"
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
@@ -326,8 +150,6 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {
-      competition_level: ["college", "state", "national", "international"],
-    },
+    Enums: {},
   },
 } as const
