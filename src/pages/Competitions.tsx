@@ -321,7 +321,7 @@ const Competitions = () => {
                         </div>
                         <div className="flex items-center text-sm text-muted-foreground">
                           <MapPin className="h-4 w-4 mr-2" />
-                          {competition.location}
+                          {competition.location || 'TBA'}
                         </div>
                         {competition.past_winners && Array.isArray(competition.past_winners) && competition.past_winners.length > 0 && (
                           <div className="pt-4 border-t">
