@@ -1,0 +1,10 @@
+UPDATE public.competitions SET registration_link = 'https://indianathletics.in/' WHERE id = 'c3e8313c-b3ab-49de-be37-11a79fae79d4';
+UPDATE public.competitions SET registration_link = 'https://www.the-aiff.com/' WHERE id = 'a39a3ca7-cf0c-4902-b17c-aadbb123e195';
+UPDATE public.competitions SET registration_link = 'https://www.swimmingfederation.in/' WHERE id = '3d0b7211-a505-40a3-ad98-e7b35ee2e4ce';
+UPDATE public.competitions SET registration_link = 'https://www.bcci.tv/' WHERE id = 'f6099b82-21f2-4dcb-8ce6-fea0ed11ef7c';
+UPDATE public.competitions SET registration_link = 'https://worldathletics.org/competitions' WHERE id = 'aa62130d-1482-4aa9-b677-c60dcc1c13b2';
+UPDATE public.competitions SET registration_link = 'https://basketballfederationindia.org/' WHERE id = '04a59007-dc6a-4250-a21d-90d8134813e8';
+UPDATE public.competitions SET registration_link = 'https://www.aitatennis.com/' WHERE id = '584b0785-ff5a-44e7-a599-f6210030d115';
+UPDATE public.competitions SET registration_link = 'https://devpost.com/hackathons' WHERE id = '86861b1e-cc9b-4898-aa86-3650799de7ab';
+UPDATE public.competitions SET registration_link = 'https://cyclingfederationofindia.in/' WHERE id = '0866a9f6-6779-4cf9-8fab-2989d989a72b';
+UPDATE public.competitions SET registration_link = 'https://tatamumbaimarathon.procam.in/' WHERE id = 'e09f8149-4511-47d3-a81e-3714059a0c3e';
