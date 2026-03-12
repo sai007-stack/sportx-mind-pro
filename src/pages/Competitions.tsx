@@ -98,7 +98,7 @@ const Competitions = () => {
   };
 
   // Get unique locations from competitions
-  const uniqueLocations = Array.from(new Set(competitions.map(comp => comp.location))).sort();
+  const uniqueLocations = Array.from(new Set(competitions.map(comp => comp.location).filter(Boolean))).sort() as string[];
 
   const predefinedSports = [
     "Football",
