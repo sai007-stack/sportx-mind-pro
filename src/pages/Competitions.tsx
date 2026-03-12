@@ -13,15 +13,14 @@ import { format } from "date-fns";
 interface Competition {
   id: string;
   name: string;
-  sport_type: string;
+  sport: string;
   level: string;
-  location: string;
+  location: string | null;
   competition_date: string;
   registration_link: string | null;
   description: string | null;
-  prize_details: string | null;
-  past_winners: any;
   image_url: string | null;
+  created_at: string;
 }
 
 const Competitions = () => {
