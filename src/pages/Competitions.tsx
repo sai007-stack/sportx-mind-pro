@@ -323,7 +323,6 @@ const Competitions = () => {
                           <MapPin className="h-4 w-4 mr-2" />
                           {competition.location || 'TBA'}
                         </div>
-                        )}
                       </CardContent>
                     </Card>
                   ))}
