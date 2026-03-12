@@ -14,7 +14,132 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      competitions: {
+        Row: {
+          competition_date: string
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          level: string | null
+          location: string | null
+          name: string
+          registration_link: string | null
+          sport: string
+        }
+        Insert: {
+          competition_date: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          level?: string | null
+          location?: string | null
+          name: string
+          registration_link?: string | null
+          sport: string
+        }
+        Update: {
+          competition_date?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          level?: string | null
+          location?: string | null
+          name?: string
+          registration_link?: string | null
+          sport?: string
+        }
+        Relationships: []
+      }
+      user_profiles: {
+        Row: {
+          best_streak: number
+          certificates: number
+          created_at: string
+          current_streak: number
+          gold_medals: number
+          id: string
+          last_workout_date: string | null
+          silver_medals: number
+          total_points: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          best_streak?: number
+          certificates?: number
+          created_at?: string
+          current_streak?: number
+          gold_medals?: number
+          id?: string
+          last_workout_date?: string | null
+          silver_medals?: number
+          total_points?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          best_streak?: number
+          certificates?: number
+          created_at?: string
+          current_streak?: number
+          gold_medals?: number
+          id?: string
+          last_workout_date?: string | null
+          silver_medals?: number
+          total_points?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      workout_sessions: {
+        Row: {
+          accuracy: number
+          affected_body_parts: Json | null
+          created_at: string
+          id: string
+          injury_risk_percentage: number | null
+          injury_warnings: Json | null
+          medal_type: string
+          points_earned: number
+          preventive_actions: Json | null
+          sport: string
+          user_id: string
+          workout_date: string
+        }
+        Insert: {
+          accuracy?: number
+          affected_body_parts?: Json | null
+          created_at?: string
+          id?: string
+          injury_risk_percentage?: number | null
+          injury_warnings?: Json | null
+          medal_type?: string
+          points_earned?: number
+          preventive_actions?: Json | null
+          sport?: string
+          user_id: string
+          workout_date?: string
+        }
+        Update: {
+          accuracy?: number
+          affected_body_parts?: Json | null
+          created_at?: string
+          id?: string
+          injury_risk_percentage?: number | null
+          injury_warnings?: Json | null
+          medal_type?: string
+          points_earned?: number
+          preventive_actions?: Json | null
+          sport?: string
+          user_id?: string
+          workout_date?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

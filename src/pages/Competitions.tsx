@@ -13,15 +13,14 @@ import { format } from "date-fns";
 interface Competition {
   id: string;
   name: string;
-  sport_type: string;
+  sport: string;
   level: string;
-  location: string;
+  location: string | null;
   competition_date: string;
   registration_link: string | null;
   description: string | null;
-  prize_details: string | null;
-  past_winners: any;
   image_url: string | null;
+  created_at: string;
 }
 
 const Competitions = () => {
@@ -71,7 +70,7 @@ const Competitions = () => {
 
     // Filter by sport
     if (sportFilter !== "all") {
-      filtered = filtered.filter(comp => comp.sport_type === sportFilter);
+      filtered = filtered.filter(comp => comp.sport === sportFilter);
     }
 
     // Filter by level
@@ -90,8 +89,8 @@ const Competitions = () => {
       filtered = filtered.filter(comp => 
         comp.name.toLowerCase().includes(query) ||
         comp.description?.toLowerCase().includes(query) ||
-        comp.sport_type.toLowerCase().includes(query) ||
-        comp.location.toLowerCase().includes(query)
+        comp.sport.toLowerCase().includes(query) ||
+        comp.location?.toLowerCase().includes(query)
       );
     }
 
@@ -99,7 +98,7 @@ const Competitions = () => {
   };
 
   // Get unique locations from competitions
-  const uniqueLocations = Array.from(new Set(competitions.map(comp => comp.location))).sort();
+  const uniqueLocations = Array.from(new Set(competitions.map(comp => comp.location).filter(Boolean))).sort() as string[];
 
   const predefinedSports = [
     "Football",
@@ -246,7 +245,7 @@ const Competitions = () => {
                           <Badge variant={getLevelBadgeVariant(competition.level)} className="capitalize">
                             {competition.level}
                           </Badge>
-                          <Badge variant="outline">{competition.sport_type}</Badge>
+                          <Badge variant="outline">{competition.sport}</Badge>
                         </div>
                         <CardTitle className="text-xl group-hover:text-primary transition-colors">
                           {competition.name}
@@ -260,14 +259,8 @@ const Competitions = () => {
                         </div>
                         <div className="flex items-center text-sm text-muted-foreground">
                           <MapPin className="h-4 w-4 mr-2 text-secondary" />
-                          {competition.location}
+                          {competition.location || 'TBA'}
                         </div>
-                        {competition.prize_details && (
-                          <div className="flex items-center text-sm text-muted-foreground">
-                            <Trophy className="h-4 w-4 mr-2 text-yellow-500" />
-                            {competition.prize_details}
-                          </div>
-                        )}
                         <Button 
                           className="w-full btn-sport" 
                           asChild={!!competition.registration_link}
@@ -316,7 +309,7 @@ const Competitions = () => {
                           <Badge variant={getLevelBadgeVariant(competition.level)} className="capitalize">
                             {competition.level}
                           </Badge>
-                          <Badge variant="outline">{competition.sport_type}</Badge>
+                          <Badge variant="outline">{competition.sport}</Badge>
                         </div>
                         <CardTitle className="text-xl">{competition.name}</CardTitle>
                         <CardDescription>{competition.description}</CardDescription>
@@ -328,23 +321,8 @@ const Competitions = () => {
                         </div>
                         <div className="flex items-center text-sm text-muted-foreground">
                           <MapPin className="h-4 w-4 mr-2" />
-                          {competition.location}
+                          {competition.location || 'TBA'}
                         </div>
-                        {competition.past_winners && Array.isArray(competition.past_winners) && competition.past_winners.length > 0 && (
-                          <div className="pt-4 border-t">
-                            <p className="text-sm font-semibold mb-2 flex items-center">
-                              <Trophy className="h-4 w-4 mr-2 text-yellow-500" />
-                              Winners:
-                            </p>
-                            <ul className="text-sm text-muted-foreground space-y-1">
-                              {competition.past_winners.map((winner: any, idx: number) => (
-                                <li key={idx}>
-                                  {idx + 1}. {winner.name || winner}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
                       </CardContent>
                     </Card>
                   ))}
