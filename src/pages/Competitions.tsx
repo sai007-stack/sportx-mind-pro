@@ -323,20 +323,6 @@ const Competitions = () => {
                           <MapPin className="h-4 w-4 mr-2" />
                           {competition.location || 'TBA'}
                         </div>
-                        {competition.past_winners && Array.isArray(competition.past_winners) && competition.past_winners.length > 0 && (
-                          <div className="pt-4 border-t">
-                            <p className="text-sm font-semibold mb-2 flex items-center">
-                              <Trophy className="h-4 w-4 mr-2 text-yellow-500" />
-                              Winners:
-                            </p>
-                            <ul className="text-sm text-muted-foreground space-y-1">
-                              {competition.past_winners.map((winner: any, idx: number) => (
-                                <li key={idx}>
-                                  {idx + 1}. {winner.name || winner}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
                         )}
                       </CardContent>
                     </Card>
