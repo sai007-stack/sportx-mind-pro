@@ -309,7 +309,7 @@ const Competitions = () => {
                           <Badge variant={getLevelBadgeVariant(competition.level)} className="capitalize">
                             {competition.level}
                           </Badge>
-                          <Badge variant="outline">{competition.sport_type}</Badge>
+                          <Badge variant="outline">{competition.sport}</Badge>
                         </div>
                         <CardTitle className="text-xl">{competition.name}</CardTitle>
                         <CardDescription>{competition.description}</CardDescription>
