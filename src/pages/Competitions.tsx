@@ -261,12 +261,6 @@ const Competitions = () => {
                           <MapPin className="h-4 w-4 mr-2 text-secondary" />
                           {competition.location}
                         </div>
-                        {competition.prize_details && (
-                          <div className="flex items-center text-sm text-muted-foreground">
-                            <Trophy className="h-4 w-4 mr-2 text-yellow-500" />
-                            {competition.prize_details}
-                          </div>
-                        )}
                         <Button 
                           className="w-full btn-sport" 
                           asChild={!!competition.registration_link}
