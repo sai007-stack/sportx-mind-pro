@@ -70,7 +70,7 @@ const Competitions = () => {
 
     // Filter by sport
     if (sportFilter !== "all") {
-      filtered = filtered.filter(comp => comp.sport_type === sportFilter);
+      filtered = filtered.filter(comp => comp.sport === sportFilter);
     }
 
     // Filter by level
