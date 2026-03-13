@@ -1,270 +1,316 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "../components/Layout";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
+import { Avatar, AvatarFallback } from "../components/ui/avatar";
 import { Progress } from "../components/ui/progress";
 import { useToast } from "../hooks/use-toast";
-import { 
-  Bell, 
-  Users, 
-  Clock, 
-  Trophy, 
-  Play, 
-  Eye, 
-  Check, 
-  X,
+import { supabase } from "@/integrations/supabase/client";
+import {
+  Bell,
+  Users,
+  Trophy,
+  Eye,
   TrendingUp,
   Target,
-  Zap
+  Activity,
+  AlertTriangle,
+  ArrowLeft,
+  BarChart3,
 } from "lucide-react";
-import { LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+} from "recharts";
 
-const mockPlayerRequests = [
-  { id: 1, name: "Ananya Reddy", sport: "Basketball", avatar: "/api/placeholder/32/32" },
-  { id: 2, name: "Vikram Singh", sport: "Football", avatar: "/api/placeholder/32/32" },
-  { id: 3, name: "Meena Joseph", sport: "Athletics", avatar: "/api/placeholder/32/32" },
-];
+interface WorkoutSession {
+  id: string;
+  user_id: string;
+  accuracy: number;
+  points_earned: number;
+  medal_type: string;
+  sport: string;
+  workout_date: string;
+  injury_risk_percentage: number | null;
+  affected_body_parts: any;
+  injury_warnings: any;
+  preventive_actions: any;
+  created_at: string;
+}
 
-const mockConnectedPlayers = [
-  { 
-    id: 1, 
-    name: "Rohit Kumar", 
-    sport: "Football", 
-    height: "175 cm", 
-    weight: "70 kg",
-    avatar: "/api/placeholder/40/40",
-    stats: {
-      speed: 85,
-      accuracy: 78,
-      endurance: 92
-    }
-  },
-  { 
-    id: 2, 
-    name: "Sanya Kapoor", 
-    sport: "Basketball", 
-    height: "168 cm", 
-    weight: "62 kg",
-    avatar: "/api/placeholder/40/40",
-    stats: {
-      speed: 79,
-      accuracy: 88,
-      endurance: 81
-    }
-  },
-];
-
-const mockNotifications = [
-  { id: 1, message: "Ananya uploaded a new basketball practice video.", time: "2 min ago", type: "video" },
-  { id: 2, message: "Meena sent you a connection request.", time: "15 min ago", type: "request" },
-  { id: 3, message: "Rohit updated his football dashboard.", time: "1 hour ago", type: "update" },
-];
-
-const mockPlayerData = {
-  1: {
-    name: "Rohit Kumar",
-    sport: "Football",
-    stats: {
-      speed: { value: 85, data: [75, 78, 82, 85, 87, 85, 89] },
-      accuracy: { value: 78, data: [70, 72, 75, 78, 76, 80, 78] },
-      endurance: { value: 92, data: [85, 87, 90, 92, 88, 91, 92] }
-    },
-    videos: [
-      { id: 1, title: "Dribbling Practice", date: "2024-01-15", thumbnail: "/api/placeholder/200/120" },
-      { id: 2, title: "Penalty Shots", date: "2024-01-10", thumbnail: "/api/placeholder/200/120" },
-    ]
-  },
-  2: {
-    name: "Sanya Kapoor",
-    sport: "Basketball",
-    stats: {
-      speed: { value: 79, data: [72, 75, 77, 79, 81, 78, 82] },
-      accuracy: { value: 88, data: [80, 82, 85, 88, 86, 90, 88] },
-      endurance: { value: 81, data: [75, 78, 80, 81, 79, 83, 81] }
-    },
-    videos: [
-      { id: 1, title: "Free Throw Practice", date: "2024-01-12", thumbnail: "/api/placeholder/200/120" },
-      { id: 2, title: "Defensive Drills", date: "2024-01-08", thumbnail: "/api/placeholder/200/120" },
-    ]
-  }
-};
+interface PlayerSummary {
+  user_id: string;
+  email: string;
+  sessions: WorkoutSession[];
+  totalPoints: number;
+  avgAccuracy: number;
+  totalSessions: number;
+  goldMedals: number;
+  silverMedals: number;
+  sports: string[];
+  latestSession: WorkoutSession | null;
+  avgInjuryRisk: number;
+}
 
 const CoachDashboard = () => {
-  const [selectedPlayer, setSelectedPlayer] = useState<number | null>(null);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [players, setPlayers] = useState<PlayerSummary[]>([]);
+  const [selectedPlayer, setSelectedPlayer] = useState<PlayerSummary | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  const handleAcceptRequest = (playerId: number, playerName: string) => {
-    toast({
-      title: "Request Accepted",
-      description: `${playerName} has been added to your connected players.`,
-    });
-  };
+  useEffect(() => {
+    fetchAllPlayerData();
+  }, []);
 
-  const handleRejectRequest = (playerId: number, playerName: string) => {
-    toast({
-      title: "Request Rejected",
-      description: `Connection request from ${playerName} has been declined.`,
-    });
-  };
+  const fetchAllPlayerData = async () => {
+    setIsLoading(true);
+    try {
+      // Fetch all workout sessions
+      const { data: sessions, error } = await supabase
+        .from("workout_sessions")
+        .select("*")
+        .order("workout_date", { ascending: false });
 
-  const handleAnalyzeVideo = async (videoId: number, playerName: string) => {
-    setIsAnalyzing(true);
-    
-    // Simulate AI analysis
-    setTimeout(() => {
-      const feedback = "Your shooting form is improving, but adjust your elbow angle for better accuracy. Focus on following through with your wrist.";
-      
-      toast({
-        title: "Analysis Complete",
-        description: "AI feedback has been generated for the video.",
+      if (error) throw error;
+
+      if (!sessions || sessions.length === 0) {
+        setPlayers([]);
+        setIsLoading(false);
+        return;
+      }
+
+      // Group sessions by user_id
+      const grouped: Record<string, WorkoutSession[]> = {};
+      sessions.forEach((s) => {
+        if (!grouped[s.user_id]) grouped[s.user_id] = [];
+        grouped[s.user_id].push(s);
       });
 
-      // Simulate voice feedback
-      if ('speechSynthesis' in window) {
-        const utterance = new SpeechSynthesisUtterance(feedback);
-        utterance.rate = 0.9;
-        utterance.pitch = 1;
-        speechSynthesis.speak(utterance);
-      }
-      
-      setIsAnalyzing(false);
-    }, 3000);
+      // Build player summaries
+      const playerSummaries: PlayerSummary[] = Object.entries(grouped).map(
+        ([userId, userSessions]) => {
+          const totalPoints = userSessions.reduce((sum, s) => sum + s.points_earned, 0);
+          const avgAccuracy =
+            userSessions.reduce((sum, s) => sum + s.accuracy, 0) / userSessions.length;
+          const goldMedals = userSessions.filter((s) => s.medal_type === "gold").length;
+          const silverMedals = userSessions.filter((s) => s.medal_type === "silver").length;
+          const sports = [...new Set(userSessions.map((s) => s.sport))];
+          const avgInjuryRisk =
+            userSessions.filter((s) => s.injury_risk_percentage != null).length > 0
+              ? userSessions
+                  .filter((s) => s.injury_risk_percentage != null)
+                  .reduce((sum, s) => sum + (s.injury_risk_percentage || 0), 0) /
+                userSessions.filter((s) => s.injury_risk_percentage != null).length
+              : 0;
+
+          return {
+            user_id: userId,
+            email: `Player ${userId.substring(0, 8)}`,
+            sessions: userSessions,
+            totalPoints,
+            avgAccuracy: Math.round(avgAccuracy * 10) / 10,
+            totalSessions: userSessions.length,
+            goldMedals,
+            silverMedals,
+            sports,
+            latestSession: userSessions[0] || null,
+            avgInjuryRisk: Math.round(avgInjuryRisk),
+          };
+        }
+      );
+
+      setPlayers(playerSummaries);
+    } catch (error) {
+      console.error("Error fetching player data:", error);
+      toast({
+        title: "Error",
+        description: "Failed to load player data.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
+  // Player detail view
   if (selectedPlayer) {
-    const playerData = mockPlayerData[selectedPlayer as keyof typeof mockPlayerData];
-    
+    const chartData = selectedPlayer.sessions
+      .slice()
+      .reverse()
+      .map((s, i) => ({
+        session: i + 1,
+        accuracy: s.accuracy,
+        points: s.points_earned,
+        injuryRisk: s.injury_risk_percentage || 0,
+        date: new Date(s.workout_date).toLocaleDateString(),
+      }));
+
     return (
       <Layout>
         <div className="min-h-screen bg-background p-6">
           <div className="max-w-7xl mx-auto">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <Button
-                  variant="outline"
-                  onClick={() => setSelectedPlayer(null)}
-                  className="mb-4"
-                >
-                  ← Back to Dashboard
-                </Button>
-                <h1 className="text-3xl font-bold text-foreground">
-                  {playerData.name} - {playerData.sport} Dashboard
-                </h1>
-              </div>
+            <Button
+              variant="outline"
+              onClick={() => setSelectedPlayer(null)}
+              className="mb-4"
+            >
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back to Dashboard
+            </Button>
+
+            <h1 className="text-3xl font-bold text-foreground mb-2">
+              {selectedPlayer.email}
+            </h1>
+            <div className="flex gap-2 mb-6 flex-wrap">
+              {selectedPlayer.sports.map((sport) => (
+                <Badge key={sport} variant="secondary" className="capitalize">
+                  {sport}
+                </Badge>
+              ))}
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              {/* Player Stats */}
-              <div className="lg:col-span-2 space-y-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <TrendingUp className="h-5 w-5 text-primary" />
-                      Performance Metrics
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                      {Object.entries(playerData.stats).map(([stat, data]) => (
-                        <div key={stat} className="space-y-4">
-                          <div className="flex items-center justify-between">
-                            <span className="font-medium capitalize">{stat}</span>
-                            <span className="text-2xl font-bold text-primary">{data.value}%</span>
-                          </div>
-                          <Progress value={data.value} className="h-2" />
-                          <div className="h-24">
-                            <ResponsiveContainer width="100%" height="100%">
-                              <LineChart data={data.data.map((value, index) => ({ value, day: index + 1 }))}>
-                                <Line 
-                                  type="monotone" 
-                                  dataKey="value" 
-                                  stroke="hsl(var(--primary))" 
-                                  strokeWidth={2}
-                                  dot={false}
-                                />
-                              </LineChart>
-                            </ResponsiveContainer>
+            {/* Stats Overview */}
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+              <Card>
+                <CardContent className="pt-4 text-center">
+                  <p className="text-2xl font-bold text-primary">{selectedPlayer.totalSessions}</p>
+                  <p className="text-sm text-muted-foreground">Sessions</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-4 text-center">
+                  <p className="text-2xl font-bold text-primary">{selectedPlayer.avgAccuracy}%</p>
+                  <p className="text-sm text-muted-foreground">Avg Accuracy</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-4 text-center">
+                  <p className="text-2xl font-bold text-primary">{selectedPlayer.totalPoints}</p>
+                  <p className="text-sm text-muted-foreground">Total Points</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-4 text-center">
+                  <p className="text-2xl font-bold text-yellow-500">🥇 {selectedPlayer.goldMedals}</p>
+                  <p className="text-sm text-muted-foreground">Gold Medals</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="pt-4 text-center">
+                  <p className="text-2xl font-bold text-destructive">{selectedPlayer.avgInjuryRisk}%</p>
+                  <p className="text-sm text-muted-foreground">Avg Injury Risk</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Accuracy Trend */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <TrendingUp className="h-5 w-5 text-primary" />
+                    Accuracy Trend
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="h-64">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={chartData}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="date" fontSize={12} />
+                        <YAxis domain={[0, 100]} />
+                        <Tooltip />
+                        <Line
+                          type="monotone"
+                          dataKey="accuracy"
+                          stroke="hsl(var(--primary))"
+                          strokeWidth={2}
+                          dot
+                        />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Injury Risk Trend */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <AlertTriangle className="h-5 w-5 text-destructive" />
+                    Injury Risk Trend
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="h-64">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={chartData}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="date" fontSize={12} />
+                        <YAxis domain={[0, 100]} />
+                        <Tooltip />
+                        <Line
+                          type="monotone"
+                          dataKey="injuryRisk"
+                          stroke="hsl(var(--destructive))"
+                          strokeWidth={2}
+                          dot
+                        />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Session History */}
+              <Card className="lg:col-span-2">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Activity className="h-5 w-5 text-primary" />
+                    Session History
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-3 max-h-96 overflow-y-auto">
+                    {selectedPlayer.sessions.map((session) => (
+                      <div
+                        key={session.id}
+                        className="flex items-center justify-between p-4 bg-muted rounded-lg"
+                      >
+                        <div className="flex items-center gap-4">
+                          <Badge className="capitalize">{session.sport}</Badge>
+                          <div>
+                            <p className="font-medium">
+                              Accuracy: {session.accuracy}% | +{session.points_earned} pts
+                            </p>
+                            <p className="text-sm text-muted-foreground">
+                              {new Date(session.workout_date).toLocaleDateString()}
+                            </p>
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Training Videos */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Play className="h-5 w-5 text-secondary" />
-                      Training Videos
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {playerData.videos.map((video) => (
-                        <div key={video.id} className="card-sport">
-                          <img 
-                            src={video.thumbnail} 
-                            alt={video.title}
-                            className="w-full h-32 object-cover rounded-lg mb-3"
-                          />
-                          <h4 className="font-semibold mb-2">{video.title}</h4>
-                          <p className="text-muted-foreground text-sm mb-3">{video.date}</p>
-                          <Button 
-                            onClick={() => handleAnalyzeVideo(video.id, playerData.name)}
-                            disabled={isAnalyzing}
-                            className="w-full btn-sport"
-                          >
-                            {isAnalyzing ? (
-                              <>
-                                <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full mr-2" />
-                                Analyzing...
-                              </>
-                            ) : (
-                              <>
-                                <Zap className="h-4 w-4 mr-2" />
-                                Analyze Video
-                              </>
+                        <div className="flex items-center gap-3">
+                          {session.medal_type === "gold" && <span className="text-xl">🥇</span>}
+                          {session.medal_type === "silver" && <span className="text-xl">🥈</span>}
+                          {session.injury_risk_percentage != null &&
+                            session.injury_risk_percentage > 30 && (
+                              <Badge variant="destructive" className="text-xs">
+                                ⚠️ {session.injury_risk_percentage}% risk
+                              </Badge>
                             )}
-                          </Button>
                         </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* AI Feedback Panel */}
-              <div>
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Target className="h-5 w-5 text-secondary" />
-                      Latest AI Feedback
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div className="p-4 bg-muted rounded-lg">
-                        <p className="text-sm text-muted-foreground mb-2">Last Analysis:</p>
-                        <p className="text-foreground">
-                          "Your shooting form is improving, but adjust your elbow angle for better accuracy. 
-                          Focus on following through with your wrist."
-                        </p>
                       </div>
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Bell className="h-4 w-4" />
-                        Voice feedback will play automatically after analysis
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </div>
         </div>
@@ -272,160 +318,124 @@ const CoachDashboard = () => {
     );
   }
 
+  // Main dashboard
   return (
     <Layout>
       <div className="min-h-screen bg-background p-6">
         <div className="max-w-7xl mx-auto">
           {/* Welcome Banner */}
           <div className="card-gradient mb-8">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <Avatar className="h-16 w-16">
-                  <AvatarImage src="/api/placeholder/64/64" alt="Coach Rahul Sharma" />
-                  <AvatarFallback>RS</AvatarFallback>
-                </Avatar>
-                <div>
-                  <h1 className="text-3xl font-bold text-foreground">
-                    Welcome, Coach Rahul Sharma 👋
-                  </h1>
-                  <p className="text-muted-foreground mt-1">Manage your players and track their progress</p>
-                </div>
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div>
+                <h1 className="text-3xl font-bold text-foreground">
+                  Coach Dashboard 👋
+                </h1>
+                <p className="text-muted-foreground mt-1">
+                  View all players' real performance data and analytics
+                </p>
               </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+
+              <div className="grid grid-cols-3 gap-4 text-center">
                 <div className="card-sport">
                   <Users className="h-6 w-6 text-primary mx-auto mb-2" />
-                  <div className="text-2xl font-bold text-primary">12</div>
-                  <div className="text-sm text-muted-foreground">Connected Players</div>
+                  <div className="text-2xl font-bold text-primary">{players.length}</div>
+                  <div className="text-sm text-muted-foreground">Players</div>
                 </div>
                 <div className="card-sport">
-                  <Clock className="h-6 w-6 text-secondary mx-auto mb-2" />
-                  <div className="text-2xl font-bold text-secondary">3</div>
-                  <div className="text-sm text-muted-foreground">Pending Requests</div>
+                  <BarChart3 className="h-6 w-6 text-secondary mx-auto mb-2" />
+                  <div className="text-2xl font-bold text-secondary">
+                    {players.reduce((sum, p) => sum + p.totalSessions, 0)}
+                  </div>
+                  <div className="text-sm text-muted-foreground">Total Sessions</div>
                 </div>
                 <div className="card-sport">
                   <Trophy className="h-6 w-6 text-primary mx-auto mb-2" />
-                  <div className="text-2xl font-bold text-primary">3</div>
+                  <div className="text-2xl font-bold text-primary">
+                    {[...new Set(players.flatMap((p) => p.sports))].length}
+                  </div>
                   <div className="text-sm text-muted-foreground">Sports</div>
                 </div>
               </div>
             </div>
-            
-            <div className="mt-4 flex gap-2 flex-wrap">
-              <Badge variant="secondary">Basketball</Badge>
-              <Badge variant="secondary">Football</Badge>
-              <Badge variant="secondary">Athletics</Badge>
-            </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Player Requests Section */}
-            <div className="lg:col-span-2 space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Clock className="h-5 w-5 text-secondary" />
-                    Player Requests
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {mockPlayerRequests.map((request) => (
-                      <div key={request.id} className="flex items-center justify-between p-4 bg-muted rounded-lg">
-                        <div className="flex items-center gap-3">
-                          <Avatar>
-                            <AvatarImage src={request.avatar} alt={request.name} />
-                            <AvatarFallback>{request.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <div className="font-semibold">{request.name}</div>
-                            <div className="text-sm text-muted-foreground">Sport: {request.sport}</div>
-                          </div>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            onClick={() => handleAcceptRequest(request.id, request.name)}
-                            className="btn-sport"
-                          >
-                            <Check className="h-4 w-4 mr-1" />
-                            Accept
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleRejectRequest(request.id, request.name)}
-                          >
-                            <X className="h-4 w-4 mr-1" />
-                            Reject
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Connected Players Section */}
+          {isLoading ? (
+            <div className="flex items-center justify-center py-20">
+              <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
+              <span className="ml-3 text-muted-foreground">Loading player data...</span>
+            </div>
+          ) : players.length === 0 ? (
+            <Card>
+              <CardContent className="py-16 text-center">
+                <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                <h3 className="text-xl font-semibold mb-2">No Player Data Yet</h3>
+                <p className="text-muted-foreground">
+                  Players need to complete workout sessions for their data to appear here.
+                </p>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-6">
+              {/* All Players */}
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Users className="h-5 w-5 text-primary" />
-                    Connected Players
+                    All Players ({players.length})
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {mockConnectedPlayers.map((player) => (
-                      <div key={player.id} className="flex items-center justify-between p-4 bg-muted rounded-lg">
+                    {players.map((player) => (
+                      <div
+                        key={player.user_id}
+                        className="flex items-center justify-between p-4 bg-muted rounded-lg flex-wrap gap-4"
+                      >
                         <div className="flex items-center gap-3">
                           <Avatar className="h-10 w-10">
-                            <AvatarImage src={player.avatar} alt={player.name} />
-                            <AvatarFallback>{player.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
+                            <AvatarFallback>
+                              {player.email.substring(0, 2).toUpperCase()}
+                            </AvatarFallback>
                           </Avatar>
                           <div>
-                            <div className="font-semibold">{player.name}</div>
+                            <div className="font-semibold">{player.email}</div>
                             <div className="text-sm text-muted-foreground">
-                              {player.sport} | Height: {player.height} | Weight: {player.weight}
+                              {player.sports.join(", ")} | {player.totalSessions} sessions |{" "}
+                              Avg: {player.avgAccuracy}%
                             </div>
                           </div>
                         </div>
-                        <Button
-                          onClick={() => setSelectedPlayer(player.id)}
-                          className="btn-sport"
-                        >
-                          <Eye className="h-4 w-4 mr-2" />
-                          View Dashboard
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
 
-            {/* Notifications Section */}
-            <div>
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Bell className="h-5 w-5 text-secondary" />
-                    Notifications
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {mockNotifications.map((notification) => (
-                      <div key={notification.id} className="p-3 bg-muted rounded-lg">
-                        <p className="text-sm text-foreground mb-1">{notification.message}</p>
-                        <p className="text-xs text-muted-foreground">{notification.time}</p>
+                        <div className="flex items-center gap-3">
+                          <div className="flex gap-2">
+                            {player.goldMedals > 0 && (
+                              <Badge variant="secondary">🥇 {player.goldMedals}</Badge>
+                            )}
+                            {player.silverMedals > 0 && (
+                              <Badge variant="secondary">🥈 {player.silverMedals}</Badge>
+                            )}
+                          </div>
+                          <div className="text-right mr-2">
+                            <span className="text-lg font-bold text-primary">
+                              {player.totalPoints}
+                            </span>
+                            <span className="text-sm text-muted-foreground"> pts</span>
+                          </div>
+                          <Button
+                            onClick={() => setSelectedPlayer(player)}
+                            className="btn-sport"
+                          >
+                            <Eye className="h-4 w-4 mr-2" />
+                            View Details
+                          </Button>
+                        </div>
                       </div>
                     ))}
                   </div>
                 </CardContent>
               </Card>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </Layout>
