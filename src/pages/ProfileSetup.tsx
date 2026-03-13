@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import Layout from "@/components/Layout";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 
 const sports = [
   "Cricket",
@@ -88,13 +89,16 @@ const ProfileSetup = () => {
     setIsLoading(true);
     
     // Simulate profile creation
-    setTimeout(() => {
+    setTimeout(async () => {
       toast({
         title: "Profile Created!",
         description: `Welcome to AthleteX! Your ${formData.sport} profile is ready.`,
       });
       
-      navigate("/dashboard");
+      // Check user role to route correctly
+      const { data: { user } } = await supabase.auth.getUser();
+      const userRole = user?.user_metadata?.role;
+      navigate(userRole === "Coach" ? "/coach-dashboard" : "/dashboard");
       setIsLoading(false);
     }, 1000);
   };
