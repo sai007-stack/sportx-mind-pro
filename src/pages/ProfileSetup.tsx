@@ -88,13 +88,16 @@ const ProfileSetup = () => {
     setIsLoading(true);
     
     // Simulate profile creation
-    setTimeout(() => {
+    setTimeout(async () => {
       toast({
         title: "Profile Created!",
         description: `Welcome to AthleteX! Your ${formData.sport} profile is ready.`,
       });
       
-      navigate("/dashboard");
+      // Check user role to route correctly
+      const { data: { user } } = await supabase.auth.getUser();
+      const userRole = user?.user_metadata?.role;
+      navigate(userRole === "Coach" ? "/coach-dashboard" : "/dashboard");
       setIsLoading(false);
     }, 1000);
   };

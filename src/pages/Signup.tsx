@@ -88,12 +88,14 @@ const Signup = () => {
 
       if (data.user) {
         if (data.user.email_confirmed_at) {
-          // User is confirmed, proceed to app
+          const userRole = data.user.user_metadata?.role;
           toast({
             title: "Account Created!",
-            description: "Welcome to AthleteX. Let's set up your profile.",
+            description: userRole === "Coach" 
+              ? "Welcome to AthleteX Coach Dashboard." 
+              : "Welcome to AthleteX. Let's set up your profile.",
           });
-          navigate("/language-selection");
+          navigate(userRole === "Coach" ? "/coach-dashboard" : "/language-selection");
         } else {
           // User needs to confirm email
           toast({
