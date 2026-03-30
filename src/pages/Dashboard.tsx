@@ -147,6 +147,10 @@ const Dashboard = () => {
                     View Leaderboard
                   </Button>
                 )}
+                <Button onClick={() => navigate('/find-coach')} variant="outline">
+                  <Users className="w-4 h-4 mr-2" />
+                  Find a Coach
+                </Button>
               </div>
             </div>
           </div>
