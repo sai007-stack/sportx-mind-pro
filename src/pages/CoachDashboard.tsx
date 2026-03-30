@@ -369,7 +369,7 @@ const CoachDashboard = () => {
                             </div>
                           </div>
                           <div className="flex gap-2">
-                            <Button size="sm" onClick={() => handleRequest(req.id,/ "accepted")} className="btn-sport">
+                            <Button size="sm" onClick={() => handleRequest(req.id, "accepted")} className="btn-sport">
                               <Check className="h-4 w-4 mr-1" /> Accept
                             </Button>
                             <Button size="sm" variant="outline" onClick={() => handleRequest(req.id, "rejected")}>
