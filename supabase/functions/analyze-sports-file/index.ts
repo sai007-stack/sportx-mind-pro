@@ -98,16 +98,16 @@ serve(async (req) => {
 
         if (detectionResult === 'FACE_ONLY') {
           return new Response(JSON.stringify({
-            analysis: "**Can't Detect any sport**\n\nOnly face detected in the recording. Please ensure you're showing sports activity, equipment, or full body movement during recording for proper analysis.",
+            analysis: "**⚠️ Face Detected — No Sport Activity Found**\n\nWe noticed that only your face is visible in the uploaded video. Our AI needs to see your **full body performing a sport activity** to provide accurate technique analysis, biomechanical feedback, and injury risk assessment.\n\n**📋 Tips for a Great Upload:**\n- 📹 Record your **full body** while performing the sport (batting, bowling, running, swimming, etc.)\n- 🏟️ Make sure the camera captures your **complete movement** from head to toe\n- 🎯 Include **sports equipment** (bat, ball, racket, etc.) in the frame\n- 💡 Use good lighting and a clear background\n- ⏱️ Record at least **5-10 seconds** of continuous activity\n\n**Example:** For cricket, record yourself playing a full batting shot or bowling delivery where your entire body posture and movement are visible.\n\nPlease re-upload a video following these guidelines for a professional sports performance analysis! 🏆",
             score: 0,
             improvements: [
-              "Show full body movement during sports activity",
-              "Include sports equipment or playing field in the recording",
-              "Record actual sports performance rather than just face"
+              "Record full body movement showing complete athletic posture and form",
+              "Ensure sports equipment and playing environment are visible in the frame",
+              "Use proper camera angle (side or front view) capturing head-to-toe movement"
             ],
             sport,
             fileName,
-            recommendations: "Re-record with visible sports activity for accurate analysis."
+            recommendations: "Please re-record showing your full body performing the sport activity. Position the camera 3-5 meters away to capture your complete form and technique for accurate AI analysis."
           }), {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           });
