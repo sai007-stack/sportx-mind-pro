@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      coach_connections: {
+        Row: {
+          coach_id: string
+          created_at: string
+          id: string
+          player_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          coach_id: string
+          created_at?: string
+          id?: string
+          player_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          coach_id?: string
+          created_at?: string
+          id?: string
+          player_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       competitions: {
         Row: {
           competition_date: string
