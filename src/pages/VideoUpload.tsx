@@ -274,8 +274,10 @@ const VideoUpload = () => {
       setFeedback(data);
       setAnalysisProgress(100);
 
-      // Save workout session with gamification
-      await saveWorkoutSession(data.score, selectedSport, data);
+      // Save workout session with gamification — only if real sport was detected
+      if (!data.faceDetected && !(data.analysis && data.analysis.includes("Face Detected"))) {
+        await saveWorkoutSession(data.score, selectedSport, data);
+      }
       
     } catch (error) {
       console.error('Analysis error:', error);
