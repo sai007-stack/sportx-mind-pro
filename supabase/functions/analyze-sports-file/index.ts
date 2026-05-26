@@ -66,24 +66,25 @@ serve(async (req) => {
         const faceDetectionData = await callAI(apiKey, [
           {
             role: 'system',
-            content: 'You are an expert at analyzing images. Determine if the image shows only a face/head or if it contains sports activity, equipment, or full body movement.'
+            content: 'You are an expert at analyzing images. Your ONLY job is to determine if the image shows only a face/head or if it contains sports activity, equipment, or full body movement. Respond with EXACTLY one keyword.'
           },
           {
             role: 'user',
             content: [
               {
                 type: 'text',
-                text: `Analyze this image and respond with ONLY ONE of these options:
-                - "FACE_ONLY" if you see only a face/head with no sports activity, equipment, or full body movement
-                - "SPORTS_ACTIVITY" if you see any sports activity, equipment, or full body movement
-                
-                Look carefully for any signs of sports activity like:
-                - Sports equipment (balls, rackets, swimming pools, etc.)
-                - Full body movement or athletic poses
-                - Sports environments (fields, courts, pools, etc.)
-                - Athletic clothing or gear
-                
-                If you only see a close-up face or head with no sports context, respond "FACE_ONLY".`
+                text: `Analyze this image and respond with ONLY ONE of these EXACT keywords — nothing else, no explanation, no punctuation:
+
+- FACE_ONLY (use this if you see only a face/head/selfie with no sports activity, equipment, or full body movement)
+- SPORTS_ACTIVITY (use this if you see any sports activity, equipment, or full body movement)
+
+Look carefully for:
+- Sports equipment (balls, rackets, swimming pools, etc.)
+- Full body movement or athletic poses
+- Sports environments (fields, courts, pools, etc.)
+- Athletic clothing or gear
+
+If the image is a selfie, close-up portrait, or only shows a face/head with no sports context, respond EXACTLY: FACE_ONLY`
               },
               {
                 type: 'image_url',
@@ -93,10 +94,12 @@ serve(async (req) => {
           }
         ], 10, 0.1);
 
-        const detectionResult = faceDetectionData.choices[0]?.message?.content?.trim();
-        console.log('Face detection result:', detectionResult);
+        const detectionResult = faceDetectionData.choices[0]?.message?.content?.trim() || '';
+        const normalizedResult = detectionResult.replace(/["'`]/g, '').toUpperCase().trim();
+        console.log('Face detection result raw:', detectionResult);
+        console.log('Face detection result normalized:', normalizedResult);
 
-        if (detectionResult === 'FACE_ONLY') {
+        if (normalizedResult.includes('FACE_ONLY')) {
           return new Response(JSON.stringify({
             analysis: "**⚠️ Face Detected — No Sport Activity Found**\n\nWe noticed that only your face is visible in the uploaded video. Our AI needs to see your **full body performing a sport activity** to provide accurate technique analysis, biomechanical feedback, and injury risk assessment.\n\n**📋 Tips for a Great Upload:**\n- 📹 Record your **full body** while performing the sport (batting, bowling, running, swimming, etc.)\n- 🏟️ Make sure the camera captures your **complete movement** from head to toe\n- 🎯 Include **sports equipment** (bat, ball, racket, etc.) in the frame\n- 💡 Use good lighting and a clear background\n- ⏱️ Record at least **5-10 seconds** of continuous activity\n\n**Example:** For cricket, record yourself playing a full batting shot or bowling delivery where your entire body posture and movement are visible.\n\nPlease re-upload a video following these guidelines for a professional sports performance analysis! 🏆",
             score: 0,
@@ -107,7 +110,8 @@ serve(async (req) => {
             ],
             sport,
             fileName,
-            recommendations: "Please re-record showing your full body performing the sport activity. Position the camera 3-5 meters away to capture your complete form and technique for accurate AI analysis."
+            recommendations: "Please re-record showing your full body performing the sport activity. Position the camera 3-5 meters away to capture your complete form and technique for accurate AI analysis.",
+            faceDetected: true
           }), {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           });
