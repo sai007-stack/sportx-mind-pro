@@ -257,10 +257,10 @@ const VideoUpload = () => {
         throw new Error(data.error);
       }
 
-      // Check if no sport was detected
-      if (data.analysis && data.analysis.includes("Can't Detect any sport")) {
+      // Check if face-only (no sport) was detected
+      if (data.faceDetected || (data.analysis && data.analysis.includes("Face Detected"))) {
         toast({
-          title: "No sport detected",
+          title: "No sport activity detected",
           description: "It looks like only your face was visible. Please upload a video showing your full body performing a sport activity (e.g., running, kicking, batting). Try again with the correct video!",
           variant: "destructive",
         });
