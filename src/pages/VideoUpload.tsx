@@ -257,10 +257,10 @@ const VideoUpload = () => {
         throw new Error(data.error);
       }
 
-      // Check if no sport was detected
-      if (data.analysis && data.analysis.includes("Can't Detect any sport")) {
+      // Check if face-only (no sport) was detected
+      if (data.faceDetected || (data.analysis && data.analysis.includes("Face Detected"))) {
         toast({
-          title: "No sport detected",
+          title: "No sport activity detected",
           description: "It looks like only your face was visible. Please upload a video showing your full body performing a sport activity (e.g., running, kicking, batting). Try again with the correct video!",
           variant: "destructive",
         });
@@ -274,8 +274,10 @@ const VideoUpload = () => {
       setFeedback(data);
       setAnalysisProgress(100);
 
-      // Save workout session with gamification
-      await saveWorkoutSession(data.score, selectedSport, data);
+      // Save workout session with gamification — only if real sport was detected
+      if (!data.faceDetected && !(data.analysis && data.analysis.includes("Face Detected"))) {
+        await saveWorkoutSession(data.score, selectedSport, data);
+      }
       
     } catch (error) {
       console.error('Analysis error:', error);
