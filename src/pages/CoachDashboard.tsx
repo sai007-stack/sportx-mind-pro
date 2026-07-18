@@ -77,8 +77,19 @@ const CoachDashboard = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchDashboardData();
-  }, []);
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        navigate("/login", { replace: true });
+        return;
+      }
+      if (user.user_metadata?.role !== "Coach") {
+        navigate("/dashboard", { replace: true });
+        return;
+      }
+      fetchDashboardData();
+    })();
+  }, [navigate]);
 
   const fetchDashboardData = async () => {
     setIsLoading(true);
