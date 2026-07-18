@@ -52,17 +52,31 @@ const Login = () => {
       }
 
       if (data.user) {
+        const accountRole = data.user.user_metadata?.role;
+
+        // Enforce that the selected role matches the account's registered role
+        if (accountRole && accountRole !== role) {
+          await supabase.auth.signOut();
+          toast({
+            title: "Wrong Role Selected",
+            description: `This account is registered as a ${accountRole}. Please select "${accountRole}" to sign in.`,
+            variant: "destructive",
+          });
+          setIsLoading(false);
+          return;
+        }
+
         toast({
           title: "Welcome back!",
-          description: `Logged in successfully as ${role}.`,
+          description: `Logged in successfully as ${accountRole || role}.`,
         });
-        
+
         if (safeNext) {
           navigate(safeNext);
-        } else if (role === "Player") {
-          navigate("/dashboard");
-        } else {
+        } else if ((accountRole || role) === "Coach") {
           navigate("/coach-dashboard");
+        } else {
+          navigate("/dashboard");
         }
       }
     } catch (error) {
