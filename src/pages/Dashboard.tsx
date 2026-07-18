@@ -26,6 +26,9 @@ const Dashboard = () => {
       (event, session) => {
         setSession(session);
         setUser(session?.user ?? null);
+        if (session?.user?.user_metadata?.role === "Coach") {
+          navigate("/coach-dashboard", { replace: true });
+        }
       }
     );
 
@@ -33,10 +36,17 @@ const Dashboard = () => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
+      if (!session) {
+        navigate("/login", { replace: true });
+        return;
+      }
+      if (session.user?.user_metadata?.role === "Coach") {
+        navigate("/coach-dashboard", { replace: true });
+      }
     });
 
     return () => subscription.unsubscribe();
-  }, []);
+  }, [navigate]);
 
   // Load user profile with gamification data
   useEffect(() => {
