@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff, User, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,6 +17,9 @@ const Login = () => {
   const [role, setRole] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const nextParam = searchParams.get("next");
+  const safeNext = nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : null;
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -54,7 +57,9 @@ const Login = () => {
           description: `Logged in successfully as ${role}.`,
         });
         
-        if (role === "Player") {
+        if (safeNext) {
+          navigate(safeNext);
+        } else if (role === "Player") {
           navigate("/dashboard");
         } else {
           navigate("/coach-dashboard");
@@ -165,7 +170,7 @@ const Login = () => {
                 </div>
 
                 {/* Sign Up Link */}
-                <Link to="/signup">
+                <Link to={safeNext ? `/signup?next=${encodeURIComponent(safeNext)}` : "/signup"}>
                   <Button variant="outline" className="w-full">
                     Create New Account
                   </Button>

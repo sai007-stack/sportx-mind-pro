@@ -18,6 +18,7 @@ import MedicalAI from "./pages/MedicalAI";
 import Competitions from "./pages/Competitions";
 import FindCoach from "./pages/FindCoach";
 import NotFound from "./pages/NotFound";
+import OAuthConsent from "./pages/OAuthConsent";
 
 const queryClient = new QueryClient();
 
@@ -42,6 +43,7 @@ const App = () => (
           <Route path="/medical-ai" element={<MedicalAI />} />
           <Route path="/competitions" element={<Competitions />} />
           <Route path="/find-coach" element={<FindCoach />} />
+          <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
