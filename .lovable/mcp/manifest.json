@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "sdk_version": "0.23.0",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://geejtuaxbncputvecnlj.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "ai-sports-coach-mcp",
+      "version": "0.1.0",
+      "title": "AI Sports Coach"
+    },
+    "tools": [
+      {
+        "name": "get_my_stats",
+        "title": "Get my stats",
+        "description": "Return the signed-in athlete's gamification profile: total points, current streak, best streak, gold medals, silver medals, and certificates earned.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_workout_sessions",
+        "title": "List workout sessions",
+        "description": "List the signed-in athlete's most recent AI-analyzed workout sessions, including sport, accuracy, points, medal, and injury-risk data.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "description": "Maximum sessions to return (1-100). Defaults to 20."
+            },
+            "sport": {
+              "type": "string",
+              "description": "Optional sport filter (e.g. 'football', 'cricket', 'swimming')."
+            }
+          },
+          "required": [
+            "limit",
+            "sport"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_competitions",
+        "title": "List competitions",
+        "description": "List upcoming or past sports competitions with name, sport, level, date, location, and registration link. Optional filters by sport, level, and upcoming/past.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "sport": {
+              "type": "string",
+              "description": "Optional sport filter (e.g. 'football', 'running')."
+            },
+            "level": {
+              "type": "string",
+              "description": "Optional level filter: 'college', 'state', or 'national'."
+            },
+            "when": {
+              "type": "string",
+              "enum": [
+                "upcoming",
+                "past",
+                "all"
+              ],
+              "description": "Time filter. Defaults to 'upcoming'."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "description": "Max results (1-100). Defaults to 20."
+            }
+          },
+          "required": [
+            "sport",
+            "level",
+            "when",
+            "limit"
+          ]
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
