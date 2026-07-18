@@ -225,7 +225,7 @@ Start your response with "Score: X/100". Be specific to ${sport} and provide act
 
     // Main AI analysis
     try {
-      const aiData = await callAI(apiKey, messages, 2000, 0.7);
+      const aiData = await callAI(apiKey, messages, 8000, 0.7);
       analysis = aiData.choices[0]?.message?.content || 'Analysis could not be completed.';
 
       console.log('AI Response received:', analysis.substring(0, 200));

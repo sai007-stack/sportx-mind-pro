@@ -53,30 +53,48 @@ const Dashboard = () => {
         .eq('user_id', user.id)
         .maybeSingle();
 
-      if (error && error.code !== 'PGRST116') {
-        throw error;
+      if (error) throw error;
+
+      if (profileData) {
+        setProfile(profileData);
+        return;
       }
 
-      // Create profile if doesn't exist
-      if (!profileData) {
-        const { data: newProfile, error: insertError } = await supabase
-          .from('user_profiles')
-          .insert([{ user_id: user.id }])
-          .select()
-          .single();
+      // Create profile if doesn't exist (use upsert to avoid race conditions)
+      const { data: newProfile, error: insertError } = await supabase
+        .from('user_profiles')
+        .upsert([{ user_id: user.id }], { onConflict: 'user_id', ignoreDuplicates: false })
+        .select()
+        .maybeSingle();
 
-        if (insertError) throw insertError;
-        setProfile(newProfile);
+      if (insertError) {
+        // If insert still fails due to race, refetch
+        const { data: refetched } = await supabase
+          .from('user_profiles')
+          .select('*')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        setProfile(refetched);
       } else {
-        setProfile(profileData);
+        setProfile(newProfile);
       }
     } catch (error: any) {
       console.error('Error loading profile:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to load your profile',
-        variant: 'destructive',
-      });
+      // Try one more refetch before showing error
+      const { data: refetched } = await supabase
+        .from('user_profiles')
+        .select('*')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (refetched) {
+        setProfile(refetched);
+      } else {
+        toast({
+          title: 'Error',
+          description: 'Failed to load your profile',
+          variant: 'destructive',
+        });
+      }
     } finally {
       setLoading(false);
     }
