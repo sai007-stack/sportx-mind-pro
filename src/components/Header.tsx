@@ -204,51 +204,55 @@ const Header = () => {
               >
                 About
               </Link>
-              <Link
-                to="/dashboard"
-                className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
-                  isActive("/dashboard") ? "text-primary bg-accent" : "text-muted-foreground"
-                }`}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Dashboard
-              </Link>
-              <Link
-                to="/progress"
-                className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
-                  isActive("/progress") ? "text-primary bg-accent" : "text-muted-foreground"
-                }`}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Progress
-              </Link>
-              <Link
-                to="/medical-ai"
-                className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
-                  isActive("/medical-ai") ? "text-primary bg-accent" : "text-muted-foreground"
-                }`}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Medical AI
-              </Link>
-              <Link
-                to="/competitions"
-                className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
-                  isActive("/competitions") ? "text-primary bg-accent" : "text-muted-foreground"
-                }`}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Competitions
-              </Link>
-              <Link
-                to="/leaderboard"
-                className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
-                  isActive("/leaderboard") ? "text-primary bg-accent" : "text-muted-foreground"
-                }`}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Leaderboard
-              </Link>
+              {user && (
+                <>
+                  <Link
+                    to="/dashboard"
+                    className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
+                      isActive("/dashboard") ? "text-primary bg-accent" : "text-muted-foreground"
+                    }`}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Dashboard
+                  </Link>
+                  <Link
+                    to="/progress"
+                    className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
+                      isActive("/progress") ? "text-primary bg-accent" : "text-muted-foreground"
+                    }`}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Progress
+                  </Link>
+                  <Link
+                    to="/medical-ai"
+                    className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
+                      isActive("/medical-ai") ? "text-primary bg-accent" : "text-muted-foreground"
+                    }`}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Medical AI
+                  </Link>
+                  <Link
+                    to="/competitions"
+                    className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
+                      isActive("/competitions") ? "text-primary bg-accent" : "text-muted-foreground"
+                    }`}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Competitions
+                  </Link>
+                  <Link
+                    to="/leaderboard"
+                    className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
+                      isActive("/leaderboard") ? "text-primary bg-accent" : "text-muted-foreground"
+                    }`}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Leaderboard
+                  </Link>
+                </>
+              )}
               <div className="flex flex-col space-y-2 px-4 pt-4 border-t border-border/50">
                 {user ? (
                   <>
