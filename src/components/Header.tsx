@@ -73,46 +73,50 @@ const Header = () => {
             >
               About
             </Link>
-            <Link
-              to="/dashboard"
-              className={`font-medium transition-colors hover:text-primary ${
-                isActive("/dashboard") ? "text-primary" : "text-muted-foreground"
-              }`}
-            >
-              Dashboard
-            </Link>
-            <Link
-              to="/progress"
-              className={`font-medium transition-colors hover:text-primary ${
-                isActive("/progress") ? "text-primary" : "text-muted-foreground"
-              }`}
-            >
-              Progress
-            </Link>
-            <Link
-              to="/medical-ai"
-              className={`font-medium transition-colors hover:text-primary ${
-                isActive("/medical-ai") ? "text-primary" : "text-muted-foreground"
-              }`}
-            >
-              Medical AI
-            </Link>
-            <Link
-              to="/competitions"
-              className={`font-medium transition-colors hover:text-primary ${
-                isActive("/competitions") ? "text-primary" : "text-muted-foreground"
-              }`}
-            >
-              Competitions
-            </Link>
-            <Link
-              to="/leaderboard"
-              className={`font-medium transition-colors hover:text-primary ${
-                isActive("/leaderboard") ? "text-primary" : "text-muted-foreground"
-              }`}
-            >
-              Leaderboard
-            </Link>
+            {user && (
+              <>
+                <Link
+                  to="/dashboard"
+                  className={`font-medium transition-colors hover:text-primary ${
+                    isActive("/dashboard") ? "text-primary" : "text-muted-foreground"
+                  }`}
+                >
+                  Dashboard
+                </Link>
+                <Link
+                  to="/progress"
+                  className={`font-medium transition-colors hover:text-primary ${
+                    isActive("/progress") ? "text-primary" : "text-muted-foreground"
+                  }`}
+                >
+                  Progress
+                </Link>
+                <Link
+                  to="/medical-ai"
+                  className={`font-medium transition-colors hover:text-primary ${
+                    isActive("/medical-ai") ? "text-primary" : "text-muted-foreground"
+                  }`}
+                >
+                  Medical AI
+                </Link>
+                <Link
+                  to="/competitions"
+                  className={`font-medium transition-colors hover:text-primary ${
+                    isActive("/competitions") ? "text-primary" : "text-muted-foreground"
+                  }`}
+                >
+                  Competitions
+                </Link>
+                <Link
+                  to="/leaderboard"
+                  className={`font-medium transition-colors hover:text-primary ${
+                    isActive("/leaderboard") ? "text-primary" : "text-muted-foreground"
+                  }`}
+                >
+                  Leaderboard
+                </Link>
+              </>
+            )}
           </nav>
 
           {/* Desktop Auth Buttons / Profile Menu */}
@@ -200,51 +204,55 @@ const Header = () => {
               >
                 About
               </Link>
-              <Link
-                to="/dashboard"
-                className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
-                  isActive("/dashboard") ? "text-primary bg-accent" : "text-muted-foreground"
-                }`}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Dashboard
-              </Link>
-              <Link
-                to="/progress"
-                className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
-                  isActive("/progress") ? "text-primary bg-accent" : "text-muted-foreground"
-                }`}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Progress
-              </Link>
-              <Link
-                to="/medical-ai"
-                className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
-                  isActive("/medical-ai") ? "text-primary bg-accent" : "text-muted-foreground"
-                }`}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Medical AI
-              </Link>
-              <Link
-                to="/competitions"
-                className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
-                  isActive("/competitions") ? "text-primary bg-accent" : "text-muted-foreground"
-                }`}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Competitions
-              </Link>
-              <Link
-                to="/leaderboard"
-                className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
-                  isActive("/leaderboard") ? "text-primary bg-accent" : "text-muted-foreground"
-                }`}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Leaderboard
-              </Link>
+              {user && (
+                <>
+                  <Link
+                    to="/dashboard"
+                    className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
+                      isActive("/dashboard") ? "text-primary bg-accent" : "text-muted-foreground"
+                    }`}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Dashboard
+                  </Link>
+                  <Link
+                    to="/progress"
+                    className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
+                      isActive("/progress") ? "text-primary bg-accent" : "text-muted-foreground"
+                    }`}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Progress
+                  </Link>
+                  <Link
+                    to="/medical-ai"
+                    className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
+                      isActive("/medical-ai") ? "text-primary bg-accent" : "text-muted-foreground"
+                    }`}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Medical AI
+                  </Link>
+                  <Link
+                    to="/competitions"
+                    className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
+                      isActive("/competitions") ? "text-primary bg-accent" : "text-muted-foreground"
+                    }`}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Competitions
+                  </Link>
+                  <Link
+                    to="/leaderboard"
+                    className={`font-medium py-2 px-4 rounded-lg transition-colors hover:bg-accent ${
+                      isActive("/leaderboard") ? "text-primary bg-accent" : "text-muted-foreground"
+                    }`}
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Leaderboard
+                  </Link>
+                </>
+              )}
               <div className="flex flex-col space-y-2 px-4 pt-4 border-t border-border/50">
                 {user ? (
                   <>
