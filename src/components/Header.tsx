@@ -73,46 +73,50 @@ const Header = () => {
             >
               About
             </Link>
-            <Link
-              to="/dashboard"
-              className={`font-medium transition-colors hover:text-primary ${
-                isActive("/dashboard") ? "text-primary" : "text-muted-foreground"
-              }`}
-            >
-              Dashboard
-            </Link>
-            <Link
-              to="/progress"
-              className={`font-medium transition-colors hover:text-primary ${
-                isActive("/progress") ? "text-primary" : "text-muted-foreground"
-              }`}
-            >
-              Progress
-            </Link>
-            <Link
-              to="/medical-ai"
-              className={`font-medium transition-colors hover:text-primary ${
-                isActive("/medical-ai") ? "text-primary" : "text-muted-foreground"
-              }`}
-            >
-              Medical AI
-            </Link>
-            <Link
-              to="/competitions"
-              className={`font-medium transition-colors hover:text-primary ${
-                isActive("/competitions") ? "text-primary" : "text-muted-foreground"
-              }`}
-            >
-              Competitions
-            </Link>
-            <Link
-              to="/leaderboard"
-              className={`font-medium transition-colors hover:text-primary ${
-                isActive("/leaderboard") ? "text-primary" : "text-muted-foreground"
-              }`}
-            >
-              Leaderboard
-            </Link>
+            {user && (
+              <>
+                <Link
+                  to="/dashboard"
+                  className={`font-medium transition-colors hover:text-primary ${
+                    isActive("/dashboard") ? "text-primary" : "text-muted-foreground"
+                  }`}
+                >
+                  Dashboard
+                </Link>
+                <Link
+                  to="/progress"
+                  className={`font-medium transition-colors hover:text-primary ${
+                    isActive("/progress") ? "text-primary" : "text-muted-foreground"
+                  }`}
+                >
+                  Progress
+                </Link>
+                <Link
+                  to="/medical-ai"
+                  className={`font-medium transition-colors hover:text-primary ${
+                    isActive("/medical-ai") ? "text-primary" : "text-muted-foreground"
+                  }`}
+                >
+                  Medical AI
+                </Link>
+                <Link
+                  to="/competitions"
+                  className={`font-medium transition-colors hover:text-primary ${
+                    isActive("/competitions") ? "text-primary" : "text-muted-foreground"
+                  }`}
+                >
+                  Competitions
+                </Link>
+                <Link
+                  to="/leaderboard"
+                  className={`font-medium transition-colors hover:text-primary ${
+                    isActive("/leaderboard") ? "text-primary" : "text-muted-foreground"
+                  }`}
+                >
+                  Leaderboard
+                </Link>
+              </>
+            )}
           </nav>
 
           {/* Desktop Auth Buttons / Profile Menu */}
